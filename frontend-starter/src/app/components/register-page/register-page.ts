@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../shared/services/auth.service';
+import { extractApiErrorMessage } from '../../shared/utils/auth-error';
 
 @Component({
   imports: [ReactiveFormsModule, RouterLink],
@@ -13,23 +14,30 @@ export class RegisterPageComponent {
   private readonly router = inject(Router);
 
   readonly error = signal('');
-  
+
   readonly form = new FormGroup({
     name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
-    password: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    password: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(8)] }),
   });
 
   submit(): void {
+    if (this.form.invalid) {
+      this.error.set('Veuillez vérifier les informations saisies.');
+      this.form.markAllAsTouched();
+      return;
+    }
+
     const values = this.form.getRawValue();
     this.auth.register(values.name, values.email, values.password).subscribe({
       next: () => {
         console.debug('[RegisterPage] Inscription réussie');
+        this.error.set('');
         void this.router.navigateByUrl('/profile');
       },
-      error: (error: { error?: { message?: string } }) => {
+      error: (error: unknown) => {
         console.error('[RegisterPage] Échec de l’inscription', error);
-        this.error.set(error.error?.message ?? 'Erreur d’inscription');
+        this.error.set(extractApiErrorMessage(error, 'Erreur d’inscription.'));
       },
     });
   }
