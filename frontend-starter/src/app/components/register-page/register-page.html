@@ -3,7 +3,32 @@
   <form [formGroup]="form" (ngSubmit)="submit()">
     <label>Nom<input formControlName="name" /></label>
     <label>Email<input type="email" formControlName="email" /></label>
-    <label>Mot de passe<input type="password" formControlName="password" /></label>
+    <label for="register-password">Mot de passe</label>
+    <div class="password-field">
+      <input
+        id="register-password"
+        [type]="showPassword() ? 'text' : 'password'"
+        formControlName="password"
+        autocomplete="new-password"
+        aria-describedby="password-strength"
+      />
+      <button
+        type="button"
+        class="toggle-password"
+        (click)="showPassword.set(!showPassword())"
+        [attr.aria-pressed]="showPassword()"
+        [attr.aria-label]="showPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+      >
+        {{ showPassword() ? '🙈' : '👁' }}
+      </button>
+    </div>
+
+    <div id="password-strength" class="strength" [attr.data-level]="strength().level" aria-live="polite">
+      @if (strength().level > 0) {
+        <div class="strength-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+        <small>Force : {{ strength().label }}</small>
+      }
+    </div>
     <button type="submit">Créer mon compte</button>
   </form>
   @if (error()) {

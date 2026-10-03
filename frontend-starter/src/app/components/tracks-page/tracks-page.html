@@ -8,38 +8,149 @@
   <div class="grid">
     <article class="card">
       <h2>Importer</h2>
-      <label>Titre<input [formControl]="title" /></label>
-      <label>Fichier audio<input type="file" accept="audio/*" (change)="choose($event)" /></label>
-      <button type="button" (click)="upload()" [disabled]="!file">Envoyer</button>
+      <form (submit)="$event.preventDefault(); upload()">
+        <label>Titre<input [formControl]="title" placeholder="Nom du fichier par défaut" /></label>
+        <label>
+          Fichier audio (MP3, WAV, OGG, M4A — 25 Mo max)
+          <input
+            #fileInput
+            type="file"
+            accept=".mp3,.wav,.ogg,.m4a,audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/x-m4a"
+            (change)="choose($event)"
+            [disabled]="uploading()"
+            [attr.aria-invalid]="fileError() ? true : null"
+            aria-describedby="file-error"
+          />
+        </label>
+        <p id="file-error" class="error" role="alert">{{ fileError() }}</p>
+
+        @if (uploading()) {
+          <div class="progress">
+            <progress max="100" [value]="uploadProgress()" aria-label="Progression de l'envoi"></progress>
+            <span>{{ uploadProgress() }} %</span>
+          </div>
+        }
+
+        <button type="submit" [disabled]="!file() || !!fileError() || uploading()">
+          {{ uploading() ? 'Envoi en cours…' : 'Envoyer' }}
+        </button>
+      </form>
+
+      <div aria-live="polite">
+        @if (uploadError()) {
+          <p class="error">{{ uploadError() }}</p>
+        }
+        @if (uploadSuccess()) {
+          <p class="success">{{ uploadSuccess() }}</p>
+        }
+      </div>
     </article>
 
     <article class="card">
       <div class="row">
-        <h2>Mes pistes</h2>
-        <button type="button" (click)="load()">Actualiser</button>
+        <h2>Mes pistes <small class="count">({{ total() }})</small></h2>
+        <button type="button" class="secondary" (click)="load()" [disabled]="loading()">Actualiser</button>
       </div>
-      @if (loading()) {
-        <p>Chargement…</p>
-      }
-      @for (track of tracks(); track track.id) {
-        <div class="track">
-          <div>
-            <b>{{ track.title }}</b>
-            <small>{{ track.originalName }} · {{ track.size }} Ko</small>
+
+      @if (currentTrack(); as current) {
+        <div class="player" aria-live="polite">
+          <p>En cours : <b>{{ current.title }}</b></p>
+          <audio
+            #player
+            [src]="audioUrl()"
+            controls
+            autoplay
+            (loadedmetadata)="onAudioLoaded()"
+            (ended)="onEnded()"
+            (error)="onAudioError()"
+          ></audio>
+          <div class="controls">
+            <div class="nav-buttons">
+              <button type="button" class="secondary" (click)="previous()" [disabled]="!hasPrevious()" aria-label="Piste précédente">⏮ Préc.</button>
+              <button type="button" class="secondary" (click)="next()" [disabled]="!hasNext()" aria-label="Piste suivante">Suiv. ⏭</button>
+            </div>
+            <div class="speeds" role="group" aria-label="Vitesse de lecture">
+              @for (s of speeds; track s) {
+                <button
+                  type="button"
+                  class="secondary"
+                  [class.active]="speed() === s"
+                  [attr.aria-pressed]="speed() === s"
+                  (click)="setSpeed(s)"
+                >
+                  {{ s }}×
+                </button>
+              }
+            </div>
           </div>
-          <button type="button" (click)="play(track)" [attr.aria-label]="'Lire ' + track.title">▶</button>
         </div>
-      } @empty {
-        <p>Aucune piste.</p>
       }
-      <div class="pager">
-        <button type="button" (click)="go(page() - 1)" [disabled]="page() === 1">Préc.</button>
-        <span>Page {{ page() }} / {{ pages() }}</span>
-        <button type="button" (click)="go(page() + 1)" [disabled]="page() === pages()">Suiv.</button>
+      @if (audioError()) {
+        <p class="error" role="alert">{{ audioError() }}</p>
+      }
+
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+      <div aria-live="polite">
+        @if (deleteError()) {
+          <p class="error">{{ deleteError() }}</p>
+        }
+        @if (deleteSuccess()) {
+          <p class="success">{{ deleteSuccess() }}</p>
+        }
       </div>
-      @if (audioUrl()) {
-        <audio [src]="audioUrl()" controls autoplay></audio>
-      }
+
+      <div aria-live="polite" [attr.aria-busy]="loading()">
+        @if (loading()) {
+          <p class="muted">Chargement…</p>
+        } @else {
+          <ul class="tracks">
+            @for (track of tracks(); track track.id) {
+              <li class="track-card" [class.playing]="currentTrack()?.id === track.id">
+                <div class="info">
+                  <h3>{{ track.title }}</h3>
+                  <p class="muted">{{ track.originalName }}</p>
+                  <p class="meta">
+                    <span class="badge">{{ formatLabel(track.mimeType) }}</span>
+                    <span>{{ formatSize(track.size) }}</span>
+                    <span>Ajouté le {{ track.createdAt | date: 'dd/MM/yyyy à HH:mm' }}</span>
+                  </p>
+                </div>
+                <div class="actions">
+                  <button
+                    type="button"
+                    (click)="play(track)"
+                    [disabled]="audioLoadingId() === track.id"
+                    [attr.aria-label]="'Lire ' + track.title"
+                  >
+                    {{ audioLoadingId() === track.id ? '…' : '▶' }}
+                  </button>
+                  <button
+                    type="button"
+                    class="danger"
+                    (click)="remove(track)"
+                    [disabled]="!!deletingId()"
+                    [attr.aria-label]="'Supprimer ' + track.title"
+                  >
+                    {{ deletingId() === track.id ? '…' : '🗑' }}
+                  </button>
+                </div>
+              </li>
+            } @empty {
+              @if (!error()) {
+                <li class="muted">Aucune piste pour l'instant. Importez votre premier morceau.</li>
+              }
+            }
+          </ul>
+        }
+      </div>
+
+      <nav class="pager" aria-label="Pagination">
+        <button type="button" (click)="go(page() - 1)" [disabled]="loading() || page() <= 1">Précédent</button>
+        <span>Page {{ page() }} / {{ pages() }}</span>
+        <button type="button" (click)="go(page() + 1)" [disabled]="loading() || page() >= pages()">Suivant</button>
+      </nav>
     </article>
   </div>
 </section>

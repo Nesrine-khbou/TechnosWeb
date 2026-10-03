@@ -1,1 +1,3 @@
 :host { display: block; max-width: 700px; margin: 0 auto; }
+.hint { color: #61756f; }
+.success { color: #1d6b3a; }

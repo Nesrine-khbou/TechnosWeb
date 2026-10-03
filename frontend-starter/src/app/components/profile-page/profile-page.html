@@ -6,11 +6,21 @@
       Membre depuis {{ user.createdAt.slice(0, 10) }}
     </p>
     <form [formGroup]="form" (ngSubmit)="save()">
-      <label>Nouveau nom<input formControlName="name" /></label>
-      <button type="submit">Enregistrer</button>
+      <label>Nouveau nom<input formControlName="name" (input)="success.set('')" /></label>
+      <button type="submit" [disabled]="saving() || unchanged()">
+        {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
+      </button>
+      @if (unchanged() && !success()) {
+        <small class="hint">Modifiez le nom pour pouvoir l'enregistrer.</small>
+      }
     </form>
   }
-  @if (error()) {
-    <p class="error">{{ error() }}</p>
-  }
+  <div aria-live="polite">
+    @if (success()) {
+      <p class="success">{{ success() }}</p>
+    }
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+  </div>
 </section>

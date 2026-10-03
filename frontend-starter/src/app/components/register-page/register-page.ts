@@ -1,8 +1,10 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../shared/services/auth.service';
 import { extractApiErrorMessage } from '../../shared/utils/auth-error';
+import { passwordStrength } from '../../shared/utils/password-strength';
 
 @Component({
   imports: [ReactiveFormsModule, RouterLink],
@@ -14,12 +16,17 @@ export class RegisterPageComponent {
   private readonly router = inject(Router);
 
   readonly error = signal('');
+  readonly showPassword = signal(false);
 
   readonly form = new FormGroup({
     name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
     password: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(8)] }),
   });
+
+  // toSignal transforme les frappes du champ en Signal ; computed recalcule la force à chaque changement.
+  private readonly password = toSignal(this.form.controls.password.valueChanges, { initialValue: '' });
+  readonly strength = computed(() => passwordStrength(this.password()));
 
   submit(): void {
     if (this.form.invalid) {

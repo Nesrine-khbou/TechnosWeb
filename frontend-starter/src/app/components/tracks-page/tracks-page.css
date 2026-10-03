@@ -1,1 +1,47 @@
 :host { display: block; }
+
+h2 { margin-top: 0; }
+.count, .muted { color: #61756f; font-weight: normal; }
+.success { color: #1d6b3a; }
+.error:empty { display: none; }
+.secondary { color: #1d755e; background: #e4f1ec; }
+.danger { color: #a33; background: #fbeaea; }
+.actions { display: flex; flex-direction: column; gap: 0.4rem; }
+
+.player { margin: 1rem 0; padding: 0.8rem; background: #eef6f3; border-radius: 12px; }
+.player p { margin: 0 0 0.5rem; }
+.controls { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; margin-top: 0.5rem; }
+.nav-buttons, .speeds { display: flex; gap: 0.4rem; }
+.controls button { padding: 0.45rem 0.8rem; }
+.speeds .active { color: white; background: #1d755e; }
+
+.progress { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.8rem; }
+.progress progress { flex: 1; height: 0.8rem; accent-color: #1d755e; }
+
+.tracks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.8rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.track-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 1rem;
+  border: 1px solid #e1ebe7;
+  border-radius: 12px;
+}
+.track-card.playing { border-color: #1d755e; box-shadow: 0 0 0 2px #1d755e33; }
+.track-card h3 { margin: 0 0 0.2rem; font-size: 1rem; overflow-wrap: anywhere; }
+.track-card p { margin: 0.2rem 0; overflow-wrap: anywhere; }
+.info { min-width: 0; }
+
+.meta { display: flex; flex-wrap: wrap; gap: 0.3rem 0.7rem; font-size: 0.85rem; color: #61756f; }
+.badge { padding: 0 0.4rem; color: #123d32; background: #d8ebe4; border-radius: 4px; font-weight: 600; }
+
+button:focus-visible, input:focus-visible { outline: 3px solid #f0b429; outline-offset: 2px; }

@@ -28,6 +28,23 @@ button:disabled { opacity: 0.45; }
 audio { width: 100%; }
 .error { color: #a33; }
 
+/* Champ mot de passe avec bouton afficher/masquer. */
+.password-field { position: relative; }
+.password-field input { width: 100%; padding-right: 3rem; }
+.toggle-password { position: absolute; top: 50%; right: 0.3rem; padding: 0.3rem 0.5rem; background: transparent; transform: translateY(-50%); }
+.toggle-password:focus-visible { outline: 3px solid #f0b429; }
+
+/* Indicateur de force : 3 segments colorés selon data-level. */
+.strength { min-height: 1.6rem; margin-top: 0.4rem; }
+.strength-bar { display: flex; gap: 0.3rem; margin-bottom: 0.2rem; }
+.strength-bar span { flex: 1; height: 0.35rem; background: #e1ebe7; border-radius: 4px; }
+.strength[data-level="1"] span:nth-child(-n + 1) { background: #c0392b; }
+.strength[data-level="2"] span:nth-child(-n + 2) { background: #d68910; }
+.strength[data-level="3"] span { background: #1d755e; }
+.strength[data-level="1"] small { color: #a33; }
+.strength[data-level="2"] small { color: #8a5a00; }
+.strength[data-level="3"] small { color: #1d6b3a; }
+
 @media (max-width: 720px) {
   header, .grid { display: block; }
   nav { margin-top: 1rem; }
