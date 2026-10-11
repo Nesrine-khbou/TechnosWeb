@@ -1,0 +1,242 @@
+<section class="catalogue-page">
+  <div class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">STUDIO · BIBLIOTHÈQUE D’OBJETS</p>
+      <h1>Catalogue WAM</h1>
+      <p>Explorez les préréglages et visualisez leurs objets de contrôle en 2D ou en 3D.</p>
+    </div>
+    <div class="hero-metric" aria-label="Nombre de préréglages chargés">
+      <strong>{{ presets().length }}</strong>
+      <span>préréglages disponibles</span>
+    </div>
+  </div>
+
+  @if (loadError()) {
+    <p class="error notice" role="alert">{{ loadError() }}</p>
+  } @else if (loading()) {
+    <p class="muted notice" role="status">Chargement du catalogue…</p>
+  } @else {
+    <div class="catalogue-layout">
+      <aside class="catalogue-list card" aria-label="Préréglages disponibles">
+        <label class="search-label">
+          Rechercher un préréglage
+          <input
+            type="search"
+            [value]="search()"
+            (input)="onSearchInput($event)"
+            placeholder="Ex. Big Muff"
+          />
+        </label>
+        <p class="muted preset-count">{{ filteredPresets().length }} / {{ presets().length }} préréglages</p>
+        <ul>
+          @for (preset of filteredPresets(); track preset.title) {
+            <li>
+              <button
+                type="button"
+                class="preset-button"
+                [class.selected]="selectedTitle() === preset.title"
+                [attr.aria-pressed]="selectedTitle() === preset.title"
+                (click)="selectPreset(preset)"
+              >
+                <span>{{ preset.title }}</span>
+                <small>{{ preset.descriptor.controls.length }} contrôles</small>
+              </button>
+            </li>
+          } @empty {
+            <li class="muted empty-list">Aucun préréglage trouvé.</li>
+          }
+        </ul>
+      </aside>
+
+      <article class="preview card">
+        @if (selectedPreset(); as preset) {
+          <header class="preview-header">
+            <div>
+              <p class="eyebrow">PRÉRÉGLAGE</p>
+              <h2>{{ preset.title }}</h2>
+              <p class="muted">{{ preset.descriptor.controls.length }} contrôles · ratio {{ preset.descriptor.aspect_ratio ?? 1 }}</p>
+            </div>
+            <div class="mode-switch" role="group" aria-label="Mode de prévisualisation">
+              <button
+                type="button"
+                [class.active]="mode() === '2d'"
+                [attr.aria-pressed]="mode() === '2d'"
+                (click)="setMode('2d')"
+              >2D</button>
+              <button
+                type="button"
+                [class.active]="mode() === '3d'"
+                [attr.aria-pressed]="mode() === '3d'"
+                (click)="setMode('3d')"
+              >3D</button>
+            </div>
+          </header>
+
+          @if (renderError()) {
+            <p class="error notice" role="alert">{{ renderError() }}</p>
+          }
+
+          @if (mode() === '2d') {
+            <div class="preview-stage">
+              <div
+                class="pad-2d"
+                [style.aspect-ratio]="preset.descriptor.aspect_ratio ?? 1"
+                [attr.aria-label]="'Prévisualisation 2D de ' + preset.title"
+              >
+                <svg class="pad-surface" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="pad-gradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" [attr.stop-color]="safeColor(preset.descriptor.top_color ?? '', '#aaaaaa')" />
+                      <stop offset="100%" [attr.stop-color]="safeColor(preset.descriptor.bottom_color ?? '', '#777777')" />
+                    </linearGradient>
+                    <pattern id="pad-pattern" width="12" height="12" patternUnits="userSpaceOnUse">
+                      @if (preset.descriptor.face?.includes('grid') || preset.descriptor.face === 'squares' || preset.descriptor.face === 'maze') {
+                        <path d="M0 0 H12 V12 H0 Z M6 0 V12 M0 6 H12" fill="none" [attr.stroke]="safeColor(preset.descriptor.face_color ?? '', '#ffffff')" stroke-opacity=".3" stroke-width=".8" />
+                      } @else if (preset.descriptor.face === 'strip' || preset.descriptor.face === 'horizontal_line' || preset.descriptor.face === 'satin' || preset.descriptor.face === 'cloth') {
+                        <path d="M0 2 H12 M0 6 H12 M0 10 H12" fill="none" [attr.stroke]="safeColor(preset.descriptor.face_color ?? '', '#ffffff')" stroke-opacity=".35" stroke-width="1" />
+                      } @else if (preset.descriptor.face === 'spiral') {
+                        <path d="M6 6 C6 3 10 3 10 6 C10 10 3 10 3 6 C3 1 11 1 11 6" fill="none" [attr.stroke]="safeColor(preset.descriptor.face_color ?? '', '#ffffff')" stroke-opacity=".4" stroke-width="1" />
+                      } @else if (preset.descriptor.face) {
+                        <path d="M0 3 C3 1 6 5 9 3 S15 5 18 3 M-6 9 C-3 7 0 11 3 9 S9 11 12 9" fill="none" [attr.stroke]="safeColor(preset.descriptor.face_color ?? '', '#ffffff')" stroke-opacity=".35" stroke-width="1" />
+                      }
+                    </pattern>
+                    <clipPath id="pad-clip">
+                      <path [attr.d]="padPath(preset.descriptor)" />
+                    </clipPath>
+                    <filter id="pad-noise">
+                      <feTurbulence baseFrequency=".04" numOctaves="2" seed="2" type="fractalNoise" />
+                      <feDisplacementMap in="SourceGraphic" scale="2" />
+                    </filter>
+                  </defs>
+                  <path
+                    [attr.d]="padPath(preset.descriptor)"
+                    fill="url(#pad-gradient)"
+                    [attr.stroke]="safeColor(preset.descriptor.outline_color ?? '', '#27312f')"
+                    [attr.stroke-width]="(preset.descriptor.outline_width ?? 0.02) * 100"
+                    [attr.filter]="preset.descriptor.modifier === 'noise' ? 'url(#pad-noise)' : null"
+                  />
+                  @if (preset.descriptor.face) {
+                    @if (isImageUrl(preset.descriptor.face)) {
+                      <image
+                        [attr.href]="preset.descriptor.face"
+                        x="0" y="0" width="100" height="100"
+                        preserveAspectRatio="none"
+                        clip-path="url(#pad-clip)"
+                        opacity=".46"
+                        (error)="onPadImageError()"
+                      />
+                    } @else {
+                      <path d="M0 0 H100 V100 H0 Z" fill="url(#pad-pattern)" clip-path="url(#pad-clip)" opacity=".58" />
+                    }
+                  }
+                </svg>
+
+                <div class="control-layer">
+                  @for (control of preset.descriptor.controls; track $index) {
+                    <div class="visual-control" [class]="control.control" [ngStyle]="controlStyle(control)">
+                      @switch (control.control) {
+                        @case ('cursor_control') {
+                          <span class="knob"><i></i></span>
+                          <small>{{ valueText(control.values, 'Target') }}</small>
+                        }
+                        @case ('grow_control') {
+                          <span class="grow-knob"><i></i></span>
+                          <small>{{ valueText(control.values, 'Target') }}</small>
+                        }
+                        @case ('color_control') {
+                          <span class="color-range"><i></i></span>
+                          <small>{{ valueText(control.values, 'Target') }}</small>
+                        }
+                        @case ('text') {
+                          <span
+                            class="text-face"
+                            [style.color]="safeColor(valueText(control.values, 'Color', '#222222'), '#222222')"
+                            [style.font-family]="valueText(control.values, 'Font', 'sans-serif') + ', sans-serif'"
+                          >{{ valueText(control.values, 'Text', 'TEXT') }}</span>
+                        }
+                        @case ('decoration') {
+                          <svg class="decoration-shape" viewBox="0 0 100 100" aria-hidden="true">
+                            <defs>
+                              <pattern [attr.id]="'control-pattern-' + $index" width="14" height="14" patternUnits="userSpaceOnUse">
+                                @if (valueText(control.values, 'Shape/Front Face Image').includes('grid')) {
+                                  <path d="M0 0 H14 V14 H0 Z M7 0 V14 M0 7 H14" fill="none" [attr.stroke]="safeColor(valueText(control.values, 'Shape/Front Face Color', '#ffffff'), '#ffffff')" stroke-width="1.5" />
+                                } @else if (valueText(control.values, 'Shape/Front Face Image').includes('line') || valueText(control.values, 'Shape/Front Face Image').includes('strip')) {
+                                  <path d="M0 3 H14 M0 9 H14" fill="none" [attr.stroke]="safeColor(valueText(control.values, 'Shape/Front Face Color', '#ffffff'), '#ffffff')" stroke-width="2" />
+                                } @else if (valueText(control.values, 'Shape/Front Face Image')) {
+                                  <circle cx="4" cy="4" r="2" [attr.fill]="safeColor(valueText(control.values, 'Shape/Front Face Color', '#ffffff'), '#ffffff')" />
+                                  <circle cx="11" cy="11" r="2" [attr.fill]="safeColor(valueText(control.values, 'Shape/Front Face Color', '#ffffff'), '#ffffff')" />
+                                }
+                              </pattern>
+                            </defs>
+                            <path
+                              [attr.d]="shapeForControl(control)"
+                              [attr.transform]="'rotate(' + valueText(control.values, 'Shape/Rotation', '0') + ' 50 50)'"
+                              [attr.fill]="safeColor(valueText(control.values, 'Shape/Top Color', '#aaaaaa'), '#aaaaaa')"
+                              [attr.stroke]="safeColor(valueText(control.values, 'Shape/Outline Color', '#222222'), '#222222')"
+                              [attr.stroke-width]="outlineWidth(control)"
+                            />
+                            @if (valueText(control.values, 'Shape/Front Face Image')) {
+                              <path
+                                [attr.d]="shapeForControl(control)"
+                                [attr.transform]="'rotate(' + valueText(control.values, 'Shape/Rotation', '0') + ' 50 50)'"
+                                [attr.fill]="'url(#control-pattern-' + $index + ')'"
+                              />
+                            }
+                          </svg>
+                        }
+                        @case ('morph_control') {
+                          <span class="morph-shapes">
+                            <svg viewBox="0 0 100 100" aria-hidden="true"><path [attr.d]="shapeForControl(control, 'Low Shape/')" [style.fill]="safeColor(valueText(control.values, 'Low Shape/Top Color', '#dddddd'), '#dddddd')" /></svg>
+                            <svg viewBox="0 0 100 100" aria-hidden="true"><path [attr.d]="shapeForControl(control, 'High Shape/')" [style.fill]="safeColor(valueText(control.values, 'High Shape/Top Color', '#e4c64f'), '#e4c64f')" /></svg>
+                          </span>
+                          <small>{{ valueText(control.values, 'Target') }}</small>
+                        }
+                        @case ('hash_control') {
+                          <span class="hash-pad"><i></i></span>
+                          <small>{{ valueText(control.values, 'Target') }}</small>
+                        }
+                        @case ('3d_joystick_control') {
+                          <span class="joystick"><i></i></span>
+                        }
+                        @case ('jauge') {
+                          <span class="gauge"><i></i></span>
+                        }
+                        @case ('input_control') {
+                          <span class="port input-port"><i></i></span>
+                          <small>INPUT</small>
+                        }
+                        @case ('output_control') {
+                          <span class="port output-port"><i></i></span>
+                          <small>OUTPUT</small>
+                        }
+                        @case ('midi_input_control') {
+                          <span class="port midi-port"><i></i></span>
+                          <small>MIDI IN</small>
+                        }
+                        @case ('midi_output_control') {
+                          <span class="port midi-port"><i></i></span>
+                          <small>MIDI OUT</small>
+                        }
+                        @default {
+                          <span class="knob"><i></i></span>
+                          <small>{{ control.control }}</small>
+                        }
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+          } @else {
+            <div class="preview-stage stage-3d">
+              <canvas #sceneCanvas [attr.aria-label]="'Prévisualisation 3D de ' + preset.title"></canvas>
+            </div>
+            <p class="muted interaction-hint">Faites glisser pour tourner l’objet, utilisez la molette pour zoomer.</p>
+          }
+        } @else {
+          <p class="muted notice">Choisissez un préréglage dans le catalogue.</p>
+        }
+      </article>
+    </div>
+  }
+</section>

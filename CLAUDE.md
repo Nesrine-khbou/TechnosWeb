@@ -12,6 +12,19 @@ Les règles de code sont dans `frontend-starter/CLAUDE.md` (→ `AGENTS.md`, `be
 
 ## Historique des sessions
 
+### 2026-10-11
+
+**Catalogue d’objets musicaux WAM (frontend + endpoint backend)**
+- Remplacement de la page principale « Backing tracks » par un catalogue public de préréglages WAM ; `/tracks` redirige désormais vers `/catalogue`.
+- Chargement et validation du JSON public de `3d_wam_editor` : les 42 propriétés de premier niveau deviennent les préréglages, et leurs descripteurs sont conservés.
+- Création d’un aperçu SVG 2D et d’une scène Babylon.js 3D à partir des mêmes données : formes, couleurs, images/textures, modificateurs, contours, positions normalisées et contrôles.
+- Rendu prévu pour les contrôles `cursor_control`, `color_control`, `text`, `decoration`, `grow_control`, `3d_joystick_control`, `morph_control`, `hash_control`, `jauge`, ainsi que les entrées/sorties audio et MIDI.
+- La route du catalogue est chargée à la demande ; les scènes précédentes sont libérées au changement de préréglage ou de mode. Aucun `wam_url` n’est chargé.
+- Refonte visuelle du catalogue : thème ardoise, ivoire et terre cuite, typographie hiérarchisée, recherche et liste de préréglages affinées, cartes et aperçu mieux délimités, interface responsive ; l’apparence des objets reste basée sur leurs propres données.
+- Le navigateur appelle désormais `GET /api/catalogue` ; le backend récupère la source GitHub, vérifie sa disponibilité et renvoie des erreurs explicites (`502`) en cas d’échec. Le proxy Angular envoie cette requête au backend.
+- Amélioration de l’identité visuelle (marque, métrique du catalogue, contraste, cartes et scène) et affichage du message d’erreur renvoyé par l’API.
+- Validation : `npm run build`, tests Vitest du frontend et tests API Node ; vérifier les 42 préréglages en 2D/3D si le backend et la source distante sont disponibles.
+
 ### 2026-10-03
 
 **Problème de démarrage résolu**

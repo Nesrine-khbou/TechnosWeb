@@ -1,1 +1,2 @@
 :host { display: block; }
+header > div { display: grid; gap: 0.15rem; }

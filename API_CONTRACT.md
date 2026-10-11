@@ -7,6 +7,7 @@ Le contrat HTTP ne dépend pas du choix de persistance : le backend fourni utili
 | Méthode | Route | Requête | Réponse principale |
 |---|---|---|---|
 | GET | `/health` | - | `{ "status": "ok" }` |
+| GET | `/catalogue` | Public, aucun paramètre ni corps | `200` : objet JSON des préréglages WAM |
 | POST | `/auth/register` | `{name,email,password}` | `201 {token,user}` |
 | POST | `/auth/login` | `{email,password}` | `200 {token,user}` |
 | GET | `/users/me` | JWT | `200 User` |
@@ -18,4 +19,4 @@ Le contrat HTTP ne dépend pas du choix de persistance : le backend fourni utili
 
 `Page<Track>` contient `items`, `page`, `limit`, `total` et `pages`. Formats acceptés : MP3, WAV, OGG et M4A, 25 Mo maximum.
 
-Erreurs courantes : `400` validation, `401` authentification, `404` ressource, `409` email déjà utilisé.
+Erreurs courantes : `400` validation, `401` authentification, `404` ressource, `409` email déjà utilisé. `GET /catalogue` renvoie `502 { "message": "..." }` si la source WAM distante est indisponible ou renvoie des données invalides.

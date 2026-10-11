@@ -21,6 +21,51 @@ test("health sans dépendre de MongoDB", async () => {
   assert.equal((await r.json()).status, "ok");
 });
 
+test("catalogue public récupéré par le backend", async () => {
+  const catalogue = { "WAM Preset": { controls: [] } };
+  const app = createApp({
+    fetchImpl: async (url) => {
+      assert.equal(
+        url,
+        "https://raw.githubusercontent.com/Jempasam/3d_wam_editor/main/src/examples.json",
+      );
+      return new Response(JSON.stringify(catalogue), {
+        headers: { "content-type": "application/json" },
+      });
+    },
+  });
+  const catalogueServer = app.listen(0);
+  await new Promise((resolve) => catalogueServer.once("listening", resolve));
+  const catalogueBase = `http://127.0.0.1:${catalogueServer.address().port}`;
+
+  try {
+    const response = await fetch(catalogueBase + "/api/catalogue");
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), catalogue);
+  } finally {
+    await new Promise((resolve) => catalogueServer.close(resolve));
+  }
+});
+
+test("erreur explicite si la source distante du catalogue échoue", async () => {
+  const app = createApp({
+    fetchImpl: async () => new Response("unavailable", { status: 503 }),
+  });
+  const catalogueServer = app.listen(0);
+  await new Promise((resolve) => catalogueServer.once("listening", resolve));
+  const catalogueBase = `http://127.0.0.1:${catalogueServer.address().port}`;
+
+  try {
+    const response = await fetch(catalogueBase + "/api/catalogue");
+    assert.equal(response.status, 502);
+    assert.deepEqual(await response.json(), {
+      message: "La source du catalogue est temporairement indisponible.",
+    });
+  } finally {
+    await new Promise((resolve) => catalogueServer.close(resolve));
+  }
+});
+
 test("schémas Mongoose et relation", () => {
   const u = new User({
     name: "Test",

@@ -124,7 +124,7 @@ const upload = multer({
  * Cette séparation permet au serveur réel et aux tests de créer la même
  * application. Le port est ouvert uniquement dans server.js.
  */
-export function createApp() {
+export function createApp({ fetchImpl = fetch } = {}) {
   const app = express();
 
   // Journaliser la fin de chaque requête permet de suivre méthode, URL,
@@ -153,6 +153,43 @@ export function createApp() {
   app.get("/api/health", (_req, res) => {
     console.log("[health] Vérification de l'API");
     res.json({ status: "ok" });
+  });
+
+  /** Récupère le catalogue public depuis le backend pour éviter un appel tiers direct du navigateur. */
+  app.get("/api/catalogue", async (_req, res) => {
+    try {
+      const response = await fetchImpl(
+        "https://raw.githubusercontent.com/Jempasam/3d_wam_editor/main/src/examples.json",
+        { signal: AbortSignal.timeout(10000) },
+      );
+
+      if (!response.ok) {
+        console.error(`[catalogue] La source distante a répondu HTTP ${response.status}`);
+        return res.status(502).json({
+          message: "La source du catalogue est temporairement indisponible.",
+        });
+      }
+
+      const catalogue = await response.json();
+      if (
+        typeof catalogue !== "object" ||
+        catalogue === null ||
+        Array.isArray(catalogue)
+      ) {
+        console.error("[catalogue] La source distante a renvoyé un format invalide");
+        return res.status(502).json({
+          message: "La source du catalogue a renvoyé des données invalides.",
+        });
+      }
+
+      console.log(`[catalogue] ${Object.keys(catalogue).length} préréglages récupérés`);
+      return res.json(catalogue);
+    } catch (error) {
+      console.error("[catalogue] Impossible de récupérer la source distante", error);
+      return res.status(502).json({
+        message: "Impossible de récupérer le catalogue pour le moment.",
+      });
+    }
   });
 
   /** Requête POST pour "insertion" de donnée.
