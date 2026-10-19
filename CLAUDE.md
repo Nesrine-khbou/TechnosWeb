@@ -8,9 +8,23 @@ Les règles de code sont dans `frontend-starter/CLAUDE.md` (→ `AGENTS.md`, `be
 - **Ne pas modifier `backend/`** sauf demande explicite.
 - Ne jamais écrire l'URI MongoDB, un mot de passe ou un JWT dans un fichier versionné, un log ou une réponse.
 - Après chaque changement : `npm run build` (et `npx vitest run src/app/shared/utils/`) dans `frontend-starter/`.
-- **À la fin de chaque session, ajouter une entrée dans « Historique des sessions » ci-dessous et mettre à jour `HANDOFF.md`.**
+- **Après chaque changement ou action notable (pas seulement en fin de session), mettre à jour tout de suite « Historique des sessions » ci-dessous et `HANDOFF.md`, pour qu'ils soient toujours à jour.**
 
 ## Historique des sessions
+
+### 2026-10-19
+
+**Récupération du travail du binôme (Nesrine)**
+- `git pull --ff-only` : commit `7962309 add wam catalogue` intégré sans conflit (catalogue WAM 2D/3D, endpoint `GET /api/catalogue`, dépendance `@babylonjs/core`).
+- `npm install` relancé pour Babylon.js. Vérifications : build OK, 14 tests Vitest OK, 4 tests backend OK.
+- ⚠️ Avec ce commit, `/tracks` redirige vers `/catalogue` : la bibliothèque audio du TP2 n'est plus accessible depuis la navigation (le code est toujours là).
+- Suppression du code TP2 envisagée puis écartée : le TP3 (missions 5, 6 et tests) s'appuie sur `tracks-page` et `TrackService`.
+
+**Bibliothèque remise dans l'appli (décision : on la garde, commitée)**
+- Les sujets demandent la bibliothèque (TP1, TP2, TP3) ; le catalogue WAM n'est dans aucun sujet.
+- `routes.ts` : la route `/tracks` affiche de nouveau `TracksPageComponent` (chargé à la demande, protégé par `authGuard`) au lieu de rediriger vers `/catalogue`.
+- `app.html` : lien « Bibliothèque » ajouté dans le menu quand on est connectée. Le catalogue de Nesrine reste la page d'accueil.
+- Build OK, 14 tests OK.
 
 ### 2026-10-11
 

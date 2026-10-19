@@ -1,6 +1,6 @@
 # HANDOFF — état du projet
 
-> À lire en début de session : « Lis HANDOFF.md et CLAUDE.md ». Dernière mise à jour : 2026-10-11.
+> À lire en début de session : « Lis HANDOFF.md et CLAUDE.md ». Dernière mise à jour : 2026-10-19 (travail du binôme récupéré).
 
 ## Lancer le projet
 
@@ -18,6 +18,8 @@ cd frontend-starter && npm start   # http://localhost:4200/catalogue
 - Le serveur Angular transmet `/api` au backend local via `frontend-starter/proxy.conf.json`.
 - `backend/.env` contient une URI privée. Ne jamais la copier ailleurs.
 - Si une requête `/api` retourne `ECONNREFUSED`, vérifier que le backend est lancé.
+- Après un `git pull` du binôme : relancer `npm install` dans `frontend-starter/` (nouvelles dépendances, ex. Babylon.js).
+- Compte de test : `demo@example.com` / `Demo1234!`. Si `IP that isn't whitelisted` : vérifier Network Access dans Atlas.
 
 ## Règles
 
@@ -48,7 +50,7 @@ cd frontend-starter && npm start   # http://localhost:4200/catalogue
 | Capture Network d'une requête d'authentification | ✅ `captures/tp1-network-login-*.png` (idéalement : version avec le détail Méthode/Statut) |
 | Explication Signal vs `localStorage` | ✅ `EXPLICATIONS_TP1_TP2.md` |
 
-### TP2 — Bibliothèque audio (interface historique, conservée hors navigation)
+### TP2 — Bibliothèque audio (`/tracks`, lien « Bibliothèque »)
 | Élément | État |
 |---|---|
 | Mission 2 : pagination serveur avec Signals | ✅ fait |
@@ -69,8 +71,8 @@ cd frontend-starter && npm start   # http://localhost:4200/catalogue
 - `backend/src/app.js` : proxy serveur vers la source GitHub, délai maximal et erreurs HTTP explicites.
 - `API_CONTRACT.md` : documentation de `GET /catalogue` et des erreurs `502`.
 - `frontend-starter/src/app/shared/services/wam-scene-renderer.ts` : scène Babylon.js, contrôles 3D et libération des ressources.
-- `frontend-starter/src/app/routes.ts` : route publique `/catalogue`, `/tracks` redirige vers le catalogue.
-- `frontend-starter/src/app/components/tracks-page/` : ancienne bibliothèque, upload, lecteur et suppression ; `/tracks` redirige maintenant vers `/catalogue`.
+- `frontend-starter/src/app/routes.ts` : route publique `/catalogue` (accueil), route `/tracks` protégée par `authGuard`.
+- `frontend-starter/src/app/components/tracks-page/` : bibliothèque, upload, lecteur et suppression (lien « Bibliothèque » dans le menu).
 - `frontend-starter/src/app/shared/services/track.service.ts` : ancien service audio (`list`, `upload`, `audio`, `remove`), toujours inutilisé par la page principale.
 - `frontend-starter/src/app/shared/utils/audio-file.ts` : validation et formatage des fichiers audio.
 - `frontend-starter/src/app/shared/utils/password-strength.ts` : force du mot de passe.
@@ -79,4 +81,5 @@ cd frontend-starter && npm start   # http://localhost:4200/catalogue
 ## Décisions
 
 - Mot de passe oublié / changement de mot de passe : abandonné (backend à modifier).
-- Rien n'est encore commité depuis le commit `mission1`.
+- TP1/TP2 commités (`7354615`), catalogue WAM du binôme commité (`7962309`), les deux sont intégrés sur `main`.
+- Bibliothèque TP2 remise et **gardée** (2026-10-19, décision de l'étudiante, commitée) : route `/tracks` (connexion requise) + lien « Bibliothèque » dans le menu, à côté du Catalogue. Prévenir Nesrine. À garder : le TP3 en a besoin (suppression, progression de l'upload, tests de `TrackService`). Vérifié dans les sujets : la bibliothèque est demandée (TP1 l.29, tout le TP2, TP3 « sans casser les TP1 et TP2 ») ; le catalogue WAM n'apparaît dans aucun sujet (TP1 à TP3).

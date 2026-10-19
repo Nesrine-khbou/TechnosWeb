@@ -9,6 +9,7 @@
   <nav aria-label="Navigation principale">
     <a routerLink="/catalogue">Catalogue</a>
     @if (auth.token()) {
+      <a routerLink="/tracks">Bibliothèque</a>
       <a routerLink="/profile">Profil</a>
       <button type="button" (click)="logout()">Déconnexion</button>
     } @else {

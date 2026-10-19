@@ -14,6 +14,11 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./components/catalogue-page/catalogue-page').then((module) => module.CataloguePageComponent),
   },
-  { path: 'tracks', pathMatch: 'full', redirectTo: 'catalogue' },
+  {
+    path: 'tracks',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./components/tracks-page/tracks-page').then((module) => module.TracksPageComponent),
+  },
   { path: '**', redirectTo: 'catalogue' },
 ];
