@@ -26,6 +26,10 @@ Les règles de code sont dans `frontend-starter/CLAUDE.md` (→ `AGENTS.md`, `be
 - `app.html` : lien « Bibliothèque » ajouté dans le menu quand on est connectée. Le catalogue de Nesrine reste la page d'accueil.
 - Build OK, 14 tests OK.
 
+**Erreur VS Code dans `tsconfig.app.json` corrigée**
+- Message : « The common source directory … The 'rootDir' setting must be explicitly set » — exigence de TypeScript 6 quand `outDir` est défini (fichier d'origine du prof, n'empêchait pas le build).
+- Correction : ajout de `"rootDir": "./src"` dans `frontend-starter/tsconfig.app.json`. `tsc --noEmit` sans erreur, build OK, 14 tests OK.
+
 ### 2026-10-11
 
 **Catalogue d’objets musicaux WAM (frontend + endpoint backend)**

@@ -18,6 +18,7 @@ cd frontend-starter && npm start   # http://localhost:4200/catalogue
 - Le serveur Angular transmet `/api` au backend local via `frontend-starter/proxy.conf.json`.
 - `backend/.env` contient une URI privée. Ne jamais la copier ailleurs.
 - Si une requête `/api` retourne `ECONNREFUSED`, vérifier que le backend est lancé.
+- `tsconfig.app.json` contient `"rootDir": "./src"` (exigé par TypeScript 6, sinon erreur dans l'onglet Problèmes de VS Code).
 - Après un `git pull` du binôme : relancer `npm install` dans `frontend-starter/` (nouvelles dépendances, ex. Babylon.js).
 - Compte de test : `demo@example.com` / `Demo1234!`. Si `IP that isn't whitelisted` : vérifier Network Access dans Atlas.
 
