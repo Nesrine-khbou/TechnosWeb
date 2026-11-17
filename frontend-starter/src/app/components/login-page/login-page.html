@@ -1,5 +1,6 @@
 <section class="card">
   <h1>Connexion</h1>
+  <p class="subtitle">Retrouvez votre bibliothèque audio et le studio WAM.</p>
   <form [formGroup]="form" (ngSubmit)="submit()">
     <label>Email<input type="email" formControlName="email" /></label>
     <label for="login-password">Mot de passe</label>
@@ -12,7 +13,7 @@
         [attr.aria-pressed]="showPassword()"
         [attr.aria-label]="showPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
       >
-        {{ showPassword() ? '🙈' : '👁' }}
+        <app-icon [name]="showPassword() ? 'eye-off' : 'eye'" />
       </button>
     </div>
     <button type="submit">Se connecter</button>

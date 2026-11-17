@@ -12,6 +12,28 @@ Les règles de code sont dans `frontend-starter/CLAUDE.md` (→ `AGENTS.md`, `be
 
 ## Historique des sessions
 
+### 2026-11-17
+
+**Objets du catalogue touchables (2D et 3D) qui produisent le son**
+- Demande : « toucher un bouton de l'objet doit produire le son, sinon à quoi sert la 3D ».
+- Première version (fin de la session du 19/10, non documentée alors) : boutons 2D/3D réglables par glissement, mais seulement après « Activer le son », et sans produire de son par eux-mêmes → l'étudiante a constaté que « ça ne marchait pas ».
+- Correction :
+  - `WamSessionService` (fourni par `CataloguePageComponent`) : réglages du plugin actif + signal `held` (bouton de l'objet maintenu).
+  - Directive `appWamControl` (2D) et `WamSceneInteraction.press/release` (3D) : boutons ayant un `Target` touchables dès le départ ; glissement haut/bas (molette, flèches, Entrée/Espace en 2D) ; boutons qui tournent selon la valeur (trait sombre sur les boutons 3D).
+  - `wam-studio` réagit à `held` : charge le plugin si besoin ; effet → lance la piste (1re de la bibliothèque si aucune, `autoplay`) ; instrument → note Do4 rejouée toutes les 450 ms tant que le bouton est tenu (marimba / Synth 101 sans sustain s'éteignent sinon), coupée au relâchement.
+  - 3D : `import '@babylonjs/core/Culling/ray'` obligatoire pour `scene.pick()` ; curseur via `scene.defaultCursor` (Babylon écrase `canvas.style.cursor`).
+- Vérifications : `tsc` OK, build OK, 28 tests Vitest OK. Test Chrome headless avec souris réelle, sans cliquer « Activer le son » : Big Muff 2D (piste lancée, Drive ↑ → niveau 0,008 → 0,28), Synth 101 3D (0,37 tenu, 0,72 en tournant, 0 relâché), Marimba 2D (0,025).
+
+**Interface plus professionnelle (toutes les pages)**
+- Composant `components/icon/` (icônes SVG en trait) : remplace tous les émojis (œil du mot de passe, 🗑, ▶, 🎛️, 🔊…).
+- `styles.css` : variantes de boutons (`btn-secondary`, `btn-ghost`, `btn-danger`, `icon-button`, `btn-sm`), `select` stylé, bouton « Choisir un fichier » stylé, interrupteur `label.toggle`, badges (`badge-effect/instrument/success/neutral`), bandeau `.hero` plus compact.
+- En-tête : bug corrigé (logo au-dessus du nom à cause de `header > div { display: grid }` dans `app.css`) ; nom « Guitar Practice Cloud » + logo note de musique ; page active soulignée (`routerLinkActive` + `aria-current`) ; titre d'onglet mis à jour.
+- Catalogue : compteurs « 28 effets / 13 instruments », filtre Tous / Effets / Instruments, badge de type dans la liste, noms courts sous les boutons (« Drive » au lieu de « /BigMuff/Drive »), message d'aide avec icône.
+- Studio : pastille d'état (Son actif / Chargement / Son coupé), icônes de sections, interrupteur « Effet activé », boutons secondaires.
+- Bibliothèque : couleurs vertes remplacées par le thème terre cuite, cartes épurées (nom de fichier seulement s'il diffère du titre, date sur une ligne), boutons icônes lecture/suppression, pagination avec chevrons, état vide.
+- Connexion / inscription : sous-titres.
+- Vérifications : build OK, 28 tests OK, captures desktop + mobile (390 px) relues, test du son au toucher relancé (identique).
+
 ### 2026-10-19
 
 **Récupération du travail du binôme (Nesrine)**
@@ -29,6 +51,17 @@ Les règles de code sont dans `frontend-starter/CLAUDE.md` (→ `AGENTS.md`, `be
 **Erreur VS Code dans `tsconfig.app.json` corrigée**
 - Message : « The common source directory … The 'rootDir' setting must be explicitly set » — exigence de TypeScript 6 quand `outDir` est défini (fichier d'origine du prof, n'empêchait pas le build).
 - Correction : ajout de `"rootDir": "./src"` dans `frontend-starter/tsconfig.app.json`. `tsc --noEmit` sans erreur, build OK, 14 tests OK.
+
+**Sujet libre : studio sonore dans le catalogue (objets WAM qui jouent du son)**
+- Chaque préréglage a un `wam_url` = vrai plugin Web Audio Module (39/40 en ligne, Clarinet 404). Le modèle de Nesrine garde maintenant `wam_url`.
+- Nouveau composant `wam-studio` sous l'objet : bouton « Activer le son » (le plugin n'est téléchargé qu'au clic), « Couper le son ».
+  - Effets (prise INPUT) : choix d'une piste de la bibliothèque (`TrackService.list` + `audio`), lecteur `<audio>`, case « Effet activé » pour comparer avec le son original (graphe dry/wet).
+  - Instruments (prise MIDI IN) : composant `midi-keyboard` (17 touches, octave −/+, souris/tactile + touches physiques A W S E D… via `event.code`, lettres adaptées AZERTY via `navigator.keyboard`).
+  - Réglages : curseurs reliés aux `Target` des boutons de l'objet (ex. Big Muff → Input/Tone/Drive), sinon tous les paramètres ; volume ; « Valeurs par défaut ».
+- `WamAudioService` (un seul AudioContext, `initializeWamHost` de `@webaudiomodules/sdk@0.0.12` ajouté aux dépendances, `import()` dynamique HTTPS).
+- Utilitaires testés : `shared/utils/midi.ts`, `shared/utils/wam-plugin.ts` (+ specs) → 26 tests OK. Build OK, `tsc` OK.
+- Test réel dans Chrome headless (backend + compte démo) : Big Muff avec une piste → niveau 0.0096 avec effet / 0.0012 sans ; Drive modifie le son ; Synth 101 et Marimba jouent (souris et touche S) ; Clarinet affiche une erreur claire.
+- Fichiers de Nesrine touchés (minimes) : `wam-catalogue.model.ts` (`wam_url`), `catalogue-page.ts/.html` (balise `<app-wam-studio>`). Pas de changement d'API ni de backend.
 
 ### 2026-10-11
 

@@ -7,11 +7,12 @@
 
   <div class="grid">
     <article class="card">
-      <h2>Importer</h2>
+      <h2><app-icon name="upload" /> Importer une piste</h2>
+      <p class="hint">MP3, WAV, OGG ou M4A — 25 Mo maximum.</p>
       <form (submit)="$event.preventDefault(); upload()">
         <label>Titre<input [formControl]="title" placeholder="Nom du fichier par défaut" /></label>
         <label>
-          Fichier audio (MP3, WAV, OGG, M4A — 25 Mo max)
+          Fichier audio
           <input
             #fileInput
             type="file"
@@ -32,7 +33,7 @@
         }
 
         <button type="submit" [disabled]="!file() || !!fileError() || uploading()">
-          {{ uploading() ? 'Envoi en cours…' : 'Envoyer' }}
+          <app-icon name="upload" /> {{ uploading() ? 'Envoi en cours…' : 'Envoyer' }}
         </button>
       </form>
 
@@ -48,13 +49,13 @@
 
     <article class="card">
       <div class="row">
-        <h2>Mes pistes <small class="count">({{ total() }})</small></h2>
-        <button type="button" class="secondary" (click)="load()" [disabled]="loading()">Actualiser</button>
+        <h2><app-icon name="music" /> Mes pistes <span class="badge badge-neutral">{{ total() }}</span></h2>
+        <button type="button" class="btn-secondary btn-sm" (click)="load()" [disabled]="loading()"><app-icon name="refresh" /> Actualiser</button>
       </div>
 
       @if (currentTrack(); as current) {
         <div class="player" aria-live="polite">
-          <p>En cours : <b>{{ current.title }}</b></p>
+          <p class="now-playing"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> En cours : <b>{{ current.title }}</b></p>
           <audio
             #player
             [src]="audioUrl()"
@@ -66,14 +67,13 @@
           ></audio>
           <div class="controls">
             <div class="nav-buttons">
-              <button type="button" class="secondary" (click)="previous()" [disabled]="!hasPrevious()" aria-label="Piste précédente">⏮ Préc.</button>
-              <button type="button" class="secondary" (click)="next()" [disabled]="!hasNext()" aria-label="Piste suivante">Suiv. ⏭</button>
+              <button type="button" class="btn-secondary btn-sm" (click)="previous()" [disabled]="!hasPrevious()" aria-label="Piste précédente"><app-icon name="skip-back" /> Précédente</button>
+              <button type="button" class="btn-secondary btn-sm" (click)="next()" [disabled]="!hasNext()" aria-label="Piste suivante">Suivante <app-icon name="skip-forward" /></button>
             </div>
             <div class="speeds" role="group" aria-label="Vitesse de lecture">
               @for (s of speeds; track s) {
                 <button
                   type="button"
-                  class="secondary"
                   [class.active]="speed() === s"
                   [attr.aria-pressed]="speed() === s"
                   (click)="setSpeed(s)"
@@ -110,36 +110,39 @@
               <li class="track-card" [class.playing]="currentTrack()?.id === track.id">
                 <div class="info">
                   <h3>{{ track.title }}</h3>
-                  <p class="muted">{{ track.originalName }}</p>
+                  @if (track.originalName !== track.title) {
+                    <p class="file-name"><app-icon name="file" /> {{ track.originalName }}</p>
+                  }
                   <p class="meta">
-                    <span class="badge">{{ formatLabel(track.mimeType) }}</span>
+                    <span class="badge badge-effect">{{ formatLabel(track.mimeType) }}</span>
                     <span>{{ formatSize(track.size) }}</span>
-                    <span>Ajouté le {{ track.createdAt | date: 'dd/MM/yyyy à HH:mm' }}</span>
+                    <span [title]="'Ajouté le ' + (track.createdAt | date: 'dd/MM/yyyy à HH:mm')">{{ track.createdAt | date: 'dd/MM/yyyy' }}</span>
                   </p>
                 </div>
                 <div class="actions">
                   <button
                     type="button"
+                    class="icon-button"
                     (click)="play(track)"
                     [disabled]="audioLoadingId() === track.id"
                     [attr.aria-label]="'Lire ' + track.title"
                   >
-                    {{ audioLoadingId() === track.id ? '…' : '▶' }}
+                    @if (audioLoadingId() === track.id) { … } @else { <app-icon name="play" /> }
                   </button>
                   <button
                     type="button"
-                    class="danger"
+                    class="icon-button btn-danger"
                     (click)="remove(track)"
                     [disabled]="!!deletingId()"
                     [attr.aria-label]="'Supprimer ' + track.title"
                   >
-                    {{ deletingId() === track.id ? '…' : '🗑' }}
+                    @if (deletingId() === track.id) { … } @else { <app-icon name="trash" /> }
                   </button>
                 </div>
               </li>
             } @empty {
               @if (!error()) {
-                <li class="muted">Aucune piste pour l'instant. Importez votre premier morceau.</li>
+                <li class="empty"><app-icon name="music" /> Aucune piste pour l'instant. Importez votre premier morceau.</li>
               }
             }
           </ul>
@@ -147,9 +150,9 @@
       </div>
 
       <nav class="pager" aria-label="Pagination">
-        <button type="button" (click)="go(page() - 1)" [disabled]="loading() || page() <= 1">Précédent</button>
-        <span>Page {{ page() }} / {{ pages() }}</span>
-        <button type="button" (click)="go(page() + 1)" [disabled]="loading() || page() >= pages()">Suivant</button>
+        <button type="button" class="btn-secondary btn-sm" (click)="go(page() - 1)" [disabled]="loading() || page() <= 1"><app-icon name="chevron-left" /> Précédent</button>
+        <span class="page-info">Page <b>{{ page() }}</b> sur {{ pages() }}</span>
+        <button type="button" class="btn-secondary btn-sm" (click)="go(page() + 1)" [disabled]="loading() || page() >= pages()">Suivant <app-icon name="chevron-right" /></button>
       </nav>
     </article>
   </div>

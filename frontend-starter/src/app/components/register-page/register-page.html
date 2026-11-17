@@ -1,5 +1,6 @@
 <section class="card">
   <h1>Créer un compte</h1>
+  <p class="subtitle">Importez vos pistes et jouez-les à travers les effets du catalogue.</p>
   <form [formGroup]="form" (ngSubmit)="submit()">
     <label>Nom<input formControlName="name" /></label>
     <label>Email<input type="email" formControlName="email" /></label>
@@ -19,7 +20,7 @@
         [attr.aria-pressed]="showPassword()"
         [attr.aria-label]="showPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
       >
-        {{ showPassword() ? '🙈' : '👁' }}
+        <app-icon [name]="showPassword() ? 'eye-off' : 'eye'" />
       </button>
     </div>
 

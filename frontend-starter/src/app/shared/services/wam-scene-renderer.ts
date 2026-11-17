@@ -10,8 +10,35 @@ import { Texture } from '@babylonjs/core/Materials/Textures/texture';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { MeshBuilder } from '@babylonjs/core/Meshes/meshBuilder';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
+import { PointerEventTypes } from '@babylonjs/core/Events/pointerEvents';
+// Active scene.pick() (désigner un bouton 3D sous la souris) : import à effet de bord exigé par Babylon.
+import '@babylonjs/core/Culling/ray';
 import { Scene } from '@babylonjs/core/scene';
 import { WamControl, WamDescriptor } from '../models/wam-catalogue.model';
+import { dragNormalized, knobAngle } from '../utils/wam-plugin';
+
+/**
+ * Lien entre la scène 3D et les réglages du plugin actif.
+ * `position` renvoie la position (0 → 1) du réglage visé par un bouton, ou `null` s'il n'est pas actif.
+ */
+export interface WamSceneInteraction {
+  position(target: string): number | null;
+  change(target: string, position: number): void;
+  /** Un bouton relié à un réglage vient d'être touché / relâché (pour produire le son). */
+  press(): void;
+  release(): void;
+}
+
+/** Partie d'un bouton 3D qui bouge selon la valeur du réglage (rotation, déplacement…). */
+interface AnimatedPart {
+  target: string;
+  apply(position: number): void;
+}
+
+function controlTarget(control: WamControl): string {
+  const target = control.values['Target'];
+  return typeof target === 'string' ? target : '';
+}
 
 const B = {
   ArcRotateCamera,
@@ -201,11 +228,13 @@ export class WamSceneRenderer {
   private scene?: Scene;
   private resizeHandler?: () => void;
   private revision = 0;
+  private animated: AnimatedPart[] = [];
 
   async render(
     canvas: HTMLCanvasElement,
     descriptor: WamDescriptor,
     onTextureError: (message: string) => void,
+    interaction?: WamSceneInteraction,
   ): Promise<void> {
     this.dispose();
     const revision = this.revision;
@@ -335,6 +364,7 @@ export class WamSceneRenderer {
       descriptor.controls.forEach((control, index) =>
         this.addControl(B, scene, root, control, index, padWidth, padDepth, padThickness, onTextureError),
       );
+      if (interaction) this.setupInteraction(scene, canvas, descriptor, interaction);
 
       this.resizeHandler = () => engine.resize();
       window.addEventListener('resize', this.resizeHandler);
@@ -355,6 +385,69 @@ export class WamSceneRenderer {
     this.engine?.dispose();
     this.scene = undefined;
     this.engine = undefined;
+    this.animated = [];
+  }
+
+  /**
+   * Boutons 3D manipulables : glisser verticalement sur un bouton relié à un réglage
+   * le modifie (la caméra ne tourne pas pendant ce geste) ; ailleurs, la caméra tourne
+   * comme avant. Les boutons suivent la valeur à chaque image, même si elle change
+   * depuis les curseurs ou la vue 2D.
+   */
+  private setupInteraction(
+    scene: Scene,
+    canvas: HTMLCanvasElement,
+    descriptor: WamDescriptor,
+    interaction: WamSceneInteraction,
+  ): void {
+    /** `start` vaut `null` tant que le plugin charge : le glissement démarre dès qu'il est prêt. */
+    let drag: { target: string; startY: number; start: number | null } | undefined;
+
+    /** Réglage visé par le bouton sous la souris (même si le plugin n'est pas encore chargé). */
+    const targetAtPointer = (): string | null => {
+      const name = scene.pick(scene.pointerX, scene.pointerY)?.pickedMesh?.name ?? '';
+      const match = /^wam-control-(\d+)-/.exec(name);
+      const control = match ? descriptor.controls[Number(match[1])] : undefined;
+      return (control && controlTarget(control).trim()) || null;
+    };
+
+    // Avant la caméra : un geste commencé sur un bouton ne lui est pas transmis.
+    scene.onPrePointerObservable.add((info) => {
+      const clientY = 'clientY' in info.event ? info.event.clientY : 0;
+      if (info.type === PointerEventTypes.POINTERDOWN) {
+        const target = targetAtPointer();
+        if (!target) return;
+        drag = { target, startY: clientY, start: interaction.position(target) };
+        info.skipOnPointerObservable = true;
+        scene.defaultCursor = 'grabbing';
+        interaction.press();
+      } else if (info.type === PointerEventTypes.POINTERMOVE) {
+        if (drag) {
+          info.skipOnPointerObservable = true;
+          if (drag.start === null) {
+            drag.start = interaction.position(drag.target);
+            drag.startY = clientY;
+          } else {
+            interaction.change(drag.target, dragNormalized(drag.start, drag.startY - clientY));
+          }
+        } else {
+          // Babylon réapplique defaultCursor après chaque mouvement : on passe par lui.
+          scene.defaultCursor = targetAtPointer() ? 'ns-resize' : 'default';
+        }
+      } else if (info.type === PointerEventTypes.POINTERUP && drag) {
+        drag = undefined;
+        info.skipOnPointerObservable = true;
+        scene.defaultCursor = 'default';
+        interaction.release();
+      }
+    });
+
+    scene.onBeforeRenderObservable.add(() => {
+      for (const part of this.animated) {
+        const position = interaction.position(part.target);
+        if (position !== null) part.apply(position);
+      }
+    });
   }
 
   private addControl(
@@ -407,6 +500,28 @@ export class WamSceneRenderer {
       accent.diffuseColor = B.Color3.FromHexString(color);
       accent.emissiveColor = B.Color3.FromHexString(color).scale(0.16);
       return accent;
+    };
+
+    const target = controlTarget(control);
+    /** Trait sombre sur le dessus d'un bouton rotatif : il tourne avec le bouton et montre sa valeur. */
+    const makeRotating = (knob: Mesh) => {
+      const { extendSize } = knob.getBoundingInfo().boundingBox;
+      const marker = B.MeshBuilder.CreateBox(
+        `wam-control-${index}-marker`,
+        { width: extendSize.x * 0.18, height: 0.02, depth: extendSize.x * 0.75 },
+        scene,
+      );
+      marker.material = makeAccentMaterial(`wam-control-${index}-marker-material`, '#1b1f27');
+      marker.parent = knob;
+      marker.position.set(0, extendSize.y + 0.01, extendSize.x * 0.5);
+      if (target) {
+        this.animated.push({ target, apply: (position) => (knob.rotation.y = (knobAngle(position) * Math.PI) / 180) });
+      }
+    };
+    /** Bouton qui glisse de gauche (minimum) à droite (maximum) sur sa piste. */
+    const makeSliding = (knob: Mesh) => {
+      if (!target) return;
+      this.animated.push({ target, apply: (position) => (knob.position.x = x + (position - 0.5) * width * 0.76) });
     };
 
     if (type === 'text') {
@@ -533,7 +648,9 @@ export class WamSceneRenderer {
       const colorMaterial = makeAccentMaterial(`wam-control-${index}-color-range`, low);
       colorMaterial.diffuseTexture = drawTexture(B, scene, 'color-range', low, high);
       makeBox(`wam-control-${index}-color-range`, width, 0.07, depth, colorMaterial);
-      makeKnob(`wam-control-${index}-color-knob`, makeAccentMaterial(`wam-control-${index}-color-knob-material`, high), 0.55);
+      makeSliding(
+        makeKnob(`wam-control-${index}-color-knob`, makeAccentMaterial(`wam-control-${index}-color-knob-material`, high), 0.55),
+      );
       return;
     }
 
@@ -553,10 +670,12 @@ export class WamSceneRenderer {
 
     if (type === 'grow_control') {
       makeKnob(`wam-control-${index}-grow-base`, material, 1.18);
-      makeKnob(
-        `wam-control-${index}-grow-center`,
-        makeAccentMaterial(`wam-control-${index}-grow-accent`, accentColor),
-        0.62,
+      makeRotating(
+        makeKnob(
+          `wam-control-${index}-grow-center`,
+          makeAccentMaterial(`wam-control-${index}-grow-accent`, accentColor),
+          0.62,
+        ),
       );
       return;
     }
@@ -565,10 +684,12 @@ export class WamSceneRenderer {
       const hashMaterial = makeAccentMaterial(`wam-control-${index}-hash`, accentColor);
       hashMaterial.diffuseTexture = drawTexture(B, scene, 'hash-grid', baseColor, accentColor);
       makeBox(`wam-control-${index}-hash-grid`, width, 0.05, depth, hashMaterial);
-      makeKnob(`wam-control-${index}-hash-knob`, makeAccentMaterial(`wam-control-${index}-hash-knob-material`, '#ffffff'), 0.38);
+      makeSliding(
+        makeKnob(`wam-control-${index}-hash-knob`, makeAccentMaterial(`wam-control-${index}-hash-knob-material`, '#ffffff'), 0.38),
+      );
       return;
     }
 
-    makeKnob(`wam-control-${index}-cursor`, makeAccentMaterial(`wam-control-${index}-cursor-material`, accentColor));
+    makeRotating(makeKnob(`wam-control-${index}-cursor`, makeAccentMaterial(`wam-control-${index}-cursor-material`, accentColor)));
   }
 }

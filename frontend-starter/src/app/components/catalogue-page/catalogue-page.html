@@ -1,13 +1,13 @@
 <section class="catalogue-page">
   <div class="hero">
     <div class="hero-copy">
-      <p class="eyebrow">STUDIO · BIBLIOTHÈQUE D’OBJETS</p>
-      <h1>Catalogue WAM</h1>
-      <p>Explorez les préréglages et visualisez leurs objets de contrôle en 2D ou en 3D.</p>
+      <p class="eyebrow">STUDIO · CATALOGUE WAM</p>
+      <h1>Effets et instruments</h1>
+      <p>Choisissez un objet, touchez ses boutons en 2D ou en 3D : il joue vos pistes ou ses propres notes.</p>
     </div>
-    <div class="hero-metric" aria-label="Nombre de préréglages chargés">
-      <strong>{{ presets().length }}</strong>
-      <span>préréglages disponibles</span>
+    <div class="hero-metrics" aria-label="Contenu du catalogue">
+      <div class="hero-metric"><strong>{{ kindCounts().effect }}</strong><span>effets</span></div>
+      <div class="hero-metric"><strong>{{ kindCounts().instrument }}</strong><span>instruments</span></div>
     </div>
   </div>
 
@@ -27,7 +27,17 @@
             placeholder="Ex. Big Muff"
           />
         </label>
-        <p class="muted preset-count">{{ filteredPresets().length }} / {{ presets().length }} préréglages</p>
+        <div class="kind-filter" role="group" aria-label="Filtrer par type">
+          @for (option of kindOptions; track option.value) {
+            <button
+              type="button"
+              [class.active]="kindFilter() === option.value"
+              [attr.aria-pressed]="kindFilter() === option.value"
+              (click)="kindFilter.set(option.value)"
+            >{{ option.label }}</button>
+          }
+        </div>
+        <p class="muted preset-count">{{ filteredPresets().length }} / {{ presets().length }} objets</p>
         <ul>
           @for (preset of filteredPresets(); track preset.title) {
             <li>
@@ -39,7 +49,7 @@
                 (click)="selectPreset(preset)"
               >
                 <span>{{ preset.title }}</span>
-                <small>{{ preset.descriptor.controls.length }} contrôles</small>
+                <span class="badge" [class]="'badge-' + kindOf(preset)">{{ kindLabel(preset) }}</span>
               </button>
             </li>
           } @empty {
@@ -133,19 +143,19 @@
 
                 <div class="control-layer">
                   @for (control of preset.descriptor.controls; track $index) {
-                    <div class="visual-control" [class]="control.control" [ngStyle]="controlStyle(control)">
+                    <div class="visual-control" [class]="control.control" [ngStyle]="controlStyle(control)" [appWamControl]="control">
                       @switch (control.control) {
                         @case ('cursor_control') {
                           <span class="knob"><i></i></span>
-                          <small>{{ valueText(control.values, 'Target') }}</small>
+                          <small>{{ controlLabel(control) }}</small>
                         }
                         @case ('grow_control') {
                           <span class="grow-knob"><i></i></span>
-                          <small>{{ valueText(control.values, 'Target') }}</small>
+                          <small>{{ controlLabel(control) }}</small>
                         }
                         @case ('color_control') {
                           <span class="color-range"><i></i></span>
-                          <small>{{ valueText(control.values, 'Target') }}</small>
+                          <small>{{ controlLabel(control) }}</small>
                         }
                         @case ('text') {
                           <span
@@ -189,11 +199,11 @@
                             <svg viewBox="0 0 100 100" aria-hidden="true"><path [attr.d]="shapeForControl(control, 'Low Shape/')" [style.fill]="safeColor(valueText(control.values, 'Low Shape/Top Color', '#dddddd'), '#dddddd')" /></svg>
                             <svg viewBox="0 0 100 100" aria-hidden="true"><path [attr.d]="shapeForControl(control, 'High Shape/')" [style.fill]="safeColor(valueText(control.values, 'High Shape/Top Color', '#e4c64f'), '#e4c64f')" /></svg>
                           </span>
-                          <small>{{ valueText(control.values, 'Target') }}</small>
+                          <small>{{ controlLabel(control) }}</small>
                         }
                         @case ('hash_control') {
                           <span class="hash-pad"><i></i></span>
-                          <small>{{ valueText(control.values, 'Target') }}</small>
+                          <small>{{ controlLabel(control) }}</small>
                         }
                         @case ('3d_joystick_control') {
                           <span class="joystick"><i></i></span>
@@ -233,6 +243,14 @@
             </div>
             <p class="muted interaction-hint">Faites glisser pour tourner l’objet, utilisez la molette pour zoomer.</p>
           }
+
+          @if (session.parameters().length > 0) {
+            <p class="touch-hint" role="status"><app-icon name="sliders" /> Maintenez un bouton de l’objet et glissez vers le haut ou le bas pour modifier le son.</p>
+          } @else if (preset.descriptor.wam_url) {
+            <p class="touch-hint"><app-icon name="hand" /> Touchez un bouton de l’objet pour l’entendre — le son se charge au premier contact.</p>
+          }
+
+          <app-wam-studio [preset]="preset" />
         } @else {
           <p class="muted notice">Choisissez un préréglage dans le catalogue.</p>
         }

@@ -7,9 +7,10 @@ import { Track } from '../../shared/models/track.model';
 import { TrackService } from '../../shared/services/track.service';
 import { extractApiErrorMessage } from '../../shared/utils/auth-error';
 import { formatLabel, formatSize, validateAudioFile } from '../../shared/utils/audio-file';
+import { IconComponent } from '../icon/icon';
 
 @Component({
-  imports: [ReactiveFormsModule, DatePipe],
+  imports: [ReactiveFormsModule, DatePipe, IconComponent],
   templateUrl: './tracks-page.html',
   styleUrl: './tracks-page.css',
 })

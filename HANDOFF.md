@@ -1,6 +1,6 @@
 # HANDOFF — état du projet
 
-> À lire en début de session : « Lis HANDOFF.md et CLAUDE.md ». Dernière mise à jour : 2026-10-19 (travail du binôme récupéré).
+> À lire en début de session : « Lis HANDOFF.md et CLAUDE.md ». Dernière mise à jour : 2026-11-17 (son au toucher + interface plus professionnelle).
 
 ## Lancer le projet
 
@@ -41,6 +41,20 @@ cd frontend-starter && npm start   # http://localhost:4200/catalogue
 | Nettoyage de la scène précédente et affichage des erreurs de chargement/rendu | ✅ fait |
 | Tests : `npm run build` (OK), `npx vitest run src/app/shared/utils/` (14 OK), `npm test` dans `backend/` (4 OK) | ✅ fait |
 
+### Sujet libre — Studio sonore (Olesea, 2026-10-19 → 2026-11-17, non commité)
+| Élément | État |
+|---|---|
+| **Toucher un bouton de l'objet (2D ou 3D) produit le son** : plugin chargé au 1er contact, effet → piste lancée (1re de la bibliothèque si aucune), instrument → note Do4 rejouée toutes les 0,45 s tant que le bouton est tenu | ✅ testé (Big Muff 2D, Synth 101 3D, Marimba 2D) |
+| Glisser un bouton de l'objet vers le haut/bas (2D et 3D), molette et flèches en 2D ; les boutons 2D/3D tournent avec la valeur ; la caméra 3D tourne toujours hors des boutons | ✅ testé |
+| « Activer le son » : chargement du vrai plugin WAM (`wam_url`) au clic (reste possible) | ✅ fait |
+| Effets : piste de la bibliothèque → plugin → haut-parleurs, effet on/off | ✅ testé (Big Muff, KVerb) |
+| Instruments : clavier piano à l'écran + clavier d'ordinateur, octaves | ✅ testé (Synth 101, Marimba) |
+| Curseurs reliés aux boutons de l'objet, volume, valeurs par défaut | ✅ fait |
+| Plugin indisponible (Clarinet 404) : message d'erreur + Réessayer | ✅ fait |
+| Tests : 28 Vitest OK, build OK, `tsc` OK | ✅ fait |
+| Interface plus professionnelle : icônes SVG (fini les émojis), en-tête « Guitar Practice Cloud » corrigé, filtre Effets/Instruments, badges, interrupteurs, bibliothèque harmonisée (terre cuite) | ✅ fait (captures desktop + mobile) |
+| Idées suivantes : choisir la note jouée au toucher, enchaîner plusieurs effets, enregistrer le résultat | ⬜ |
+
 ### TP1 — Authentification et profil
 | Élément | État |
 |---|---|
@@ -67,7 +81,11 @@ cd frontend-starter && npm start   # http://localhost:4200/catalogue
 
 ## Fichiers clés modifiés
 
+- `frontend-starter/src/app/components/icon/` : icônes SVG (`<app-icon name="play" />`) ; `src/styles.css` : boutons, select, interrupteurs, badges partagés.
 - `frontend-starter/src/app/components/catalogue-page/` : recherche et prévisualisations 2D/3D du catalogue.
+- `frontend-starter/src/app/components/wam-studio/` : studio sonore (plugin, piste, réglages) ; `components/midi-keyboard/` : clavier piano.
+- `frontend-starter/src/app/shared/services/wam-session.service.ts` : réglages du plugin actif + état « bouton touché » (`held`), partagés entre studio, 2D et 3D (fourni par la page catalogue) ; `shared/directives/wam-control.directive.ts` : boutons 2D touchables ; `wam-scene-renderer.ts` : boutons 3D touchables (`WamSceneInteraction`).
+- `frontend-starter/src/app/shared/services/wam-audio.service.ts` : AudioContext + chargement des plugins ; `shared/models/wam-plugin.model.ts` ; `shared/utils/midi.ts` et `wam-plugin.ts` (testés).
 - `frontend-starter/src/app/shared/models/wam-catalogue.model.ts` et `shared/services/wam-catalogue.service.ts` : validation et chargement via `/api/catalogue`.
 - `backend/src/app.js` : proxy serveur vers la source GitHub, délai maximal et erreurs HTTP explicites.
 - `API_CONTRACT.md` : documentation de `GET /catalogue` et des erreurs `502`.

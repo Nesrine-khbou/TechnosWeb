@@ -1,0 +1,143 @@
+<section class="studio" aria-labelledby="studio-title">
+  <header class="studio-header">
+    <div>
+      <p class="eyebrow">STUDIO SONORE</p>
+      <h3 id="studio-title">
+        @switch (kind()) {
+          @case ('effect') { Faites passer une piste dans l’effet }
+          @case ('instrument') { Jouez de l’instrument }
+          @default { Objet sonore }
+        }
+      </h3>
+    </div>
+    <div class="header-actions">
+      @switch (status()) {
+        @case ('ready') { <span class="badge badge-success status"><i class="dot"></i> Son actif</span> }
+        @case ('loading') { <span class="badge badge-neutral status"><i class="dot pulse"></i> Chargement…</span> }
+        @default { <span class="badge badge-neutral status">Son coupé</span> }
+      }
+      @if (status() === 'ready') {
+        <button type="button" class="btn-secondary btn-sm" (click)="stop()"><app-icon name="power" /> Couper le son</button>
+      }
+    </div>
+  </header>
+
+  @switch (status()) {
+    @case ('idle') {
+      <div class="activate">
+        <button type="button" (click)="activate()" [disabled]="!preset().descriptor.wam_url">
+          <app-icon name="volume" /> Activer le son
+        </button>
+        @if (host()) {
+          <p class="muted small">Ou touchez directement un bouton de l’objet. Le plugin est téléchargé depuis <strong>{{ host() }}</strong>.</p>
+        } @else {
+          <p class="muted small">Cet objet ne fournit pas de plugin audio.</p>
+        }
+      </div>
+    }
+    @case ('loading') {
+      <div class="activate"><p class="muted" role="status">Chargement du plugin…</p></div>
+    }
+    @case ('error') {
+      <div class="activate error-box">
+        <p class="error" role="alert">{{ error() }}</p>
+        <button type="button" class="btn-secondary btn-sm" (click)="activate()"><app-icon name="refresh" /> Réessayer</button>
+      </div>
+    }
+    @case ('ready') {
+      <div class="studio-body">
+        @if (kind() === 'effect') {
+          <div class="panel">
+            <h4><app-icon name="music" /> Source</h4>
+            @if (!auth.token()) {
+              <p class="muted"><a routerLink="/login">Connectez-vous</a> pour utiliser les pistes de votre bibliothèque.</p>
+            } @else if (tracksLoading()) {
+              <p class="muted" role="status">Chargement de vos pistes…</p>
+            } @else if (tracks().length === 0 && !tracksError()) {
+              <p class="muted">Votre bibliothèque est vide. <a routerLink="/tracks">Ajoutez une piste</a> pour l’écouter ici.</p>
+            } @else {
+              <label class="field">
+                Piste de la bibliothèque
+                <select (change)="onTrackChange($event)">
+                  <option value="" [selected]="!selectedTrackId()">Choisir une piste…</option>
+                  @for (track of tracks(); track track.id) {
+                    <option [value]="track.id" [selected]="track.id === selectedTrackId()">{{ track.title }}</option>
+                  }
+                </select>
+              </label>
+              @if (tracksTotal() > tracks().length) {
+                <p class="muted small">Les {{ tracks().length }} pistes les plus récentes sur {{ tracksTotal() }}.</p>
+              }
+            }
+            @if (tracksError()) {
+              <p class="error" role="alert">{{ tracksError() }}</p>
+            }
+            @if (trackLoading()) {
+              <p class="muted" role="status">Téléchargement de la piste…</p>
+            }
+
+            <audio #player controls loop [autoplay]="autoPlay()" [src]="trackUrl() || null" [class.hidden]="!trackUrl()"></audio>
+
+            <label class="toggle">
+              <input type="checkbox" [checked]="effectEnabled()" (change)="onEffectToggle($event)" />
+              <span>Effet activé <small class="muted">— désactivez pour comparer avec le son original</small></span>
+            </label>
+          </div>
+        }
+
+        @if (kind() === 'instrument') {
+          <div class="panel">
+            <h4><app-icon name="piano" /> Clavier</h4>
+            <app-midi-keyboard (noteOn)="playNote($event)" (noteOff)="stopNote($event)" />
+          </div>
+        }
+
+        @if (kind() === 'other') {
+          <p class="muted">Cet objet n’a ni entrée audio ni entrée MIDI : il génère lui-même des notes ou du son.</p>
+        }
+
+        <div class="panel">
+          <div class="panel-title">
+            <h4><app-icon name="sliders" /> Réglages</h4>
+            @if (parameters().length > 0) {
+              <button type="button" class="btn-ghost btn-sm" (click)="resetParameters()"><app-icon name="refresh" /> Valeurs par défaut</button>
+            }
+          </div>
+
+          <div class="parameter-grid">
+            <label class="field slider">
+              <span class="slider-label">Volume <output>{{ (volume() * 100).toFixed(0) }} %</output></span>
+              <input type="range" min="0" max="1" step="0.01" [value]="volume()" (input)="onVolumeInput($event)" />
+            </label>
+
+            @for (state of parameters(); track state.info.id) {
+              @if (state.info.type === 'boolean') {
+                <label class="toggle">
+                  <input type="checkbox" [checked]="state.value >= 0.5" (change)="onBooleanParameter(state, $event)" />
+                  {{ parameterLabel(state.info) }}
+                </label>
+              } @else {
+                <label class="field slider">
+                  <span class="slider-label">
+                    {{ parameterLabel(state.info) }}
+                    <output>{{ formatParameter(state.info, state.value) }}</output>
+                  </span>
+                  <input
+                    type="range"
+                    [min]="parameterMin(state.info)"
+                    [max]="parameterMax(state.info)"
+                    [step]="parameterStep(state.info)"
+                    [value]="state.value"
+                    (input)="onParameterInput(state, $event)"
+                  />
+                </label>
+              }
+            } @empty {
+              <p class="muted small">Ce plugin n’expose aucun réglage.</p>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  }
+</section>

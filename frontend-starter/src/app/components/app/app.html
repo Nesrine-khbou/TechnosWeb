@@ -1,20 +1,20 @@
 <header>
-  <div class="brand">
-    <span class="brand-mark" aria-hidden="true">W</span>
+  <a class="brand" routerLink="/catalogue" aria-label="Guitar Practice Cloud — accueil">
+    <span class="brand-mark" aria-hidden="true"><app-icon name="music" /></span>
     <span class="brand-copy">
-      <b>WAM Catalogue</b>
-      <small>Objets musicaux en 2D et en 3D</small>
+      <b>Guitar Practice Cloud</b>
+      <small>Bibliothèque audio · Studio WAM</small>
     </span>
-  </div>
+  </a>
   <nav aria-label="Navigation principale">
-    <a routerLink="/catalogue">Catalogue</a>
+    <a routerLink="/catalogue" routerLinkActive ariaCurrentWhenActive="page">Catalogue</a>
     @if (auth.token()) {
-      <a routerLink="/tracks">Bibliothèque</a>
-      <a routerLink="/profile">Profil</a>
-      <button type="button" (click)="logout()">Déconnexion</button>
+      <a routerLink="/tracks" routerLinkActive ariaCurrentWhenActive="page">Bibliothèque</a>
+      <a routerLink="/profile" routerLinkActive ariaCurrentWhenActive="page">Profil</a>
+      <button type="button" (click)="logout()"><app-icon name="log-out" /> Déconnexion</button>
     } @else {
-      <a routerLink="/login">Connexion</a>
-      <a routerLink="/register">Inscription</a>
+      <a routerLink="/login" routerLinkActive ariaCurrentWhenActive="page">Connexion</a>
+      <a routerLink="/register" routerLinkActive ariaCurrentWhenActive="page">Inscription</a>
     }
   </nav>
 </header>

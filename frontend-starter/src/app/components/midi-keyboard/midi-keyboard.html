@@ -1,0 +1,30 @@
+<div class="keyboard-toolbar">
+  <button type="button" class="btn-secondary btn-sm" (click)="changeOctave(-1)" aria-label="Octave plus grave">− Octave</button>
+  <span class="range" aria-live="polite">{{ rangeLabel() }}</span>
+  <button type="button" class="btn-secondary btn-sm" (click)="changeOctave(1)" aria-label="Octave plus aiguë">Octave +</button>
+</div>
+
+<div class="piano" role="group" aria-label="Clavier de piano">
+  @for (key of keys(); track key.note) {
+    <button
+      type="button"
+      class="key"
+      [class.black]="key.black"
+      [class.active]="pressed().has(key.note)"
+      [attr.aria-label]="key.name"
+      [attr.aria-pressed]="pressed().has(key.note)"
+      (pointerdown)="press(key.note)"
+      (pointerup)="release(key.note)"
+      (pointerleave)="release(key.note)"
+      (pointercancel)="release(key.note)"
+      (keydown.enter)="press(key.note)"
+      (keyup.enter)="release(key.note)"
+      (keydown.space)="$event.preventDefault(); press(key.note)"
+      (keyup.space)="release(key.note)"
+    >
+      <span class="computer-key">{{ label(key.computerCode) }}</span>
+    </button>
+  }
+</div>
+
+<p class="hint">Cliquez sur les touches ou jouez avec le clavier de l’ordinateur (lettres affichées sur les touches).</p>

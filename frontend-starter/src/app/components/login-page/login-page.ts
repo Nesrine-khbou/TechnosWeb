@@ -1,11 +1,12 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { IconComponent } from '../icon/icon';
 import { AuthService } from '../../shared/services/auth.service';
 import { extractApiErrorMessage } from '../../shared/utils/auth-error';
 
 @Component({
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, IconComponent],
   templateUrl: './login-page.html',
   styleUrl: './login-page.css',
 })

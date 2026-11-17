@@ -19,6 +19,8 @@ export interface WamDescriptor {
   shape?: string;
   modifier?: string;
   modifier_strength?: number;
+  /** Adresse du module JavaScript du plugin audio (chargé seulement par le studio sonore). */
+  wam_url?: string;
   controls: WamControl[];
 }
 
@@ -81,7 +83,7 @@ function parseDescriptor(value: unknown, title: string): WamDescriptor {
   const descriptor: WamDescriptor = {
     controls: value['controls'].map((control, index) => parseControl(control, title, index)),
   };
-  const strings = ['top_color', 'bottom_color', 'face', 'face_color', 'outline_color', 'shape', 'modifier'] as const;
+  const strings = ['top_color', 'bottom_color', 'face', 'face_color', 'outline_color', 'shape', 'modifier', 'wam_url'] as const;
   const numbers = ['aspect_ratio', 'size', 'outline_width', 'modifier_strength'] as const;
 
   for (const key of strings) {

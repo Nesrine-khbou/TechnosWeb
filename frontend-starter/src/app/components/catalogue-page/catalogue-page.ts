@@ -1,11 +1,20 @@
-import { Component, computed, DestroyRef, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, DestroyRef, effect, ElementRef, inject, signal, untracked, viewChild } from '@angular/core';
 import { NgStyle } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { WamControl, WamDescriptor, WamPreset } from '../../shared/models/wam-catalogue.model';
 import { WamCatalogueService } from '../../shared/services/wam-catalogue.service';
-import { WamSceneRenderer } from '../../shared/services/wam-scene-renderer';
+import { WamSceneInteraction, WamSceneRenderer } from '../../shared/services/wam-scene-renderer';
+import { WamSessionService } from '../../shared/services/wam-session.service';
+import { WamControlDirective } from '../../shared/directives/wam-control.directive';
+import { WamStudioComponent } from '../wam-studio/wam-studio';
+import { IconComponent } from '../icon/icon';
+import { WamPluginKind } from '../../shared/models/wam-plugin.model';
+import { parameterLabel, pluginKind } from '../../shared/utils/wam-plugin';
 
 type PreviewMode = '2d' | '3d';
+type KindFilter = 'all' | 'effect' | 'instrument';
+
+const KIND_LABELS: Record<WamPluginKind, string> = { effect: 'Effet', instrument: 'Instrument', other: 'Générateur' };
 
 function colorValue(values: Record<string, unknown>, key: string, fallback: string): string {
   const value = values[key];
@@ -44,12 +53,22 @@ function shapePath(shape: string | undefined, modifier: string | undefined, stre
 
 @Component({
   selector: 'app-catalogue-page',
-  imports: [NgStyle],
+  imports: [NgStyle, WamStudioComponent, WamControlDirective, IconComponent],
   templateUrl: './catalogue-page.html',
   styleUrl: './catalogue-page.css',
+  providers: [WamSessionService],
 })
 export class CataloguePageComponent {
   private readonly catalogueService = inject(WamCatalogueService);
+  /** Réglages du plugin actif, partagés avec le studio et les boutons 2D/3D. */
+  readonly session = inject(WamSessionService);
+  /** Lecture hors contexte réactif : la scène 3D interroge ces fonctions à chaque image. */
+  private readonly sceneInteraction: WamSceneInteraction = {
+    position: (target) => untracked(() => this.session.position(target)),
+    change: (target, position) => untracked(() => this.session.setPosition(target, position)),
+    press: () => this.session.press(),
+    release: () => this.session.release(),
+  };
   private readonly renderer = new WamSceneRenderer();
   private readonly sceneCanvas = viewChild<ElementRef<HTMLCanvasElement>>('sceneCanvas');
 
@@ -60,9 +79,25 @@ export class CataloguePageComponent {
   readonly loading = signal(true);
   readonly loadError = signal('');
   readonly renderError = signal('');
+  readonly kindFilter = signal<KindFilter>('all');
+  readonly kindOptions: { value: KindFilter; label: string }[] = [
+    { value: 'all', label: 'Tous' },
+    { value: 'effect', label: 'Effets' },
+    { value: 'instrument', label: 'Instruments' },
+  ];
+  readonly kindCounts = computed(() => {
+    const counts = { effect: 0, instrument: 0, other: 0 };
+    for (const preset of this.presets()) counts[pluginKind(preset.descriptor)] += 1;
+    return counts;
+  });
   readonly filteredPresets = computed(() => {
     const query = this.search().trim().toLocaleLowerCase();
-    return this.presets().filter((preset) => preset.title.toLocaleLowerCase().includes(query));
+    const kind = this.kindFilter();
+    return this.presets().filter(
+      (preset) =>
+        preset.title.toLocaleLowerCase().includes(query) &&
+        (kind === 'all' || pluginKind(preset.descriptor) === kind),
+    );
   });
   readonly selectedPreset = computed(() => this.presets().find((preset) => preset.title === this.selectedTitle()));
 
@@ -82,7 +117,7 @@ export class CataloguePageComponent {
       if (mode === '3d' && preset && canvas) {
         void this.renderer.render(canvas.nativeElement, preset.descriptor, (message) => {
           this.renderError.set(message);
-        }).catch((error: unknown) => {
+        }, this.sceneInteraction).catch((error: unknown) => {
           console.error('[CataloguePage] Rendu 3D impossible', error);
           this.renderError.set(this.errorMessage(error, 'Impossible de générer la prévisualisation 3D.'));
         });
@@ -107,6 +142,19 @@ export class CataloguePageComponent {
         this.loading.set(false);
       },
     });
+  }
+
+  kindOf(preset: WamPreset): WamPluginKind {
+    return pluginKind(preset.descriptor);
+  }
+
+  kindLabel(preset: WamPreset): string {
+    return KIND_LABELS[this.kindOf(preset)];
+  }
+
+  /** Nom court affiché sous un bouton : « /BigMuff/Drive » → « Drive ». */
+  controlLabel(control: WamControl): string {
+    return parameterLabel({ id: valueText(control.values, 'Target') });
   }
 
   selectPreset(preset: WamPreset): void {

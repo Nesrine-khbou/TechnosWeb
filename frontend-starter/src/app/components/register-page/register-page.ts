@@ -2,12 +2,13 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { IconComponent } from '../icon/icon';
 import { AuthService } from '../../shared/services/auth.service';
 import { extractApiErrorMessage } from '../../shared/utils/auth-error';
 import { passwordStrength } from '../../shared/utils/password-strength';
 
 @Component({
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, IconComponent],
   templateUrl: './register-page.html',
   styleUrl: './register-page.css',
 })
