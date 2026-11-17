@@ -1,24 +1,51 @@
-<header>
-  <a class="brand" routerLink="/catalogue" aria-label="Guitar Practice Cloud — accueil">
-    <span class="brand-mark" aria-hidden="true"><app-icon name="music" /></span>
-    <span class="brand-copy">
-      <b>Guitar Practice Cloud</b>
-      <small>Bibliothèque audio · Studio WAM</small>
-    </span>
-  </a>
-  <nav aria-label="Navigation principale">
-    <a routerLink="/catalogue" routerLinkActive ariaCurrentWhenActive="page">Catalogue</a>
-    @if (auth.token()) {
-      <a routerLink="/tracks" routerLinkActive ariaCurrentWhenActive="page">Bibliothèque</a>
-      <a routerLink="/profile" routerLinkActive ariaCurrentWhenActive="page">Profil</a>
-      <button type="button" (click)="logout()"><app-icon name="log-out" /> Déconnexion</button>
-    } @else {
-      <a routerLink="/login" routerLinkActive ariaCurrentWhenActive="page">Connexion</a>
-      <a routerLink="/register" routerLinkActive ariaCurrentWhenActive="page">Inscription</a>
-    }
-  </nav>
-</header>
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/catalogue" aria-label="Guitar Practice Cloud — accueil">
+      <span class="brand-mark" aria-hidden="true"><app-icon name="music" /></span>
+      <span class="brand-copy">
+        <b>Guitar Practice Cloud</b>
+        <small>Studio audio en ligne</small>
+      </span>
+    </a>
 
-<main>
-  <router-outlet />
-</main>
+    <nav class="nav-section" aria-label="Navigation principale">
+      <p class="nav-label">Studio</p>
+      <a class="nav-link" routerLink="/catalogue" routerLinkActive ariaCurrentWhenActive="page">
+        <app-icon name="grid" /> Catalogue
+      </a>
+      @if (auth.token()) {
+        <a class="nav-link" routerLink="/tracks" routerLinkActive ariaCurrentWhenActive="page">
+          <app-icon name="music" /> Bibliothèque
+        </a>
+        <a class="nav-link" routerLink="/profile" routerLinkActive ariaCurrentWhenActive="page">
+          <app-icon name="user" /> Profil
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar-footer">
+      @if (auth.token()) {
+        @if (auth.currentUser(); as user) {
+          <div class="user-chip">
+            <span class="avatar" aria-hidden="true">{{ initials(user.name) }}</span>
+            <span><b>{{ user.name }}</b><small>{{ user.email }}</small></span>
+          </div>
+        }
+        <button type="button" class="btn-ghost btn-sm nav-button" (click)="logout()">
+          <app-icon name="log-out" /> Déconnexion
+        </button>
+      } @else {
+        <a class="nav-link" routerLink="/login" routerLinkActive ariaCurrentWhenActive="page">
+          <app-icon name="log-in" /> Connexion
+        </a>
+        <a class="nav-link" routerLink="/register" routerLinkActive ariaCurrentWhenActive="page">
+          <app-icon name="user-plus" /> Inscription
+        </a>
+      }
+    </div>
+  </aside>
+
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>

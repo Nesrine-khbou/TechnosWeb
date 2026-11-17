@@ -1,3 +1,8 @@
-:host { display: block; max-width: 700px; margin: 0 auto; }
-.hint { color: #61756f; }
-.success { color: #1d6b3a; }
+:host { display: block; max-width: 760px; margin: 0 auto; }
+.identity { display: flex; align-items: center; gap: 1.1rem; padding-bottom: 1.25rem; margin-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
+.identity h2 { margin: 0; font-size: 1.2rem; }
+.identity p { margin: 0.1rem 0 0.5rem; }
+.avatar-lg { width: 3.75rem; height: 3.75rem; font-size: 1.4rem; }
+.form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.hint { color: var(--muted); }
+.success { color: var(--success); }

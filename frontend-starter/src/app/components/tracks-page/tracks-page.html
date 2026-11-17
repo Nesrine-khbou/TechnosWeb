@@ -1,9 +1,12 @@
 <section>
-  <div class="hero">
-    <p class="eyebrow">MA BIBLIOTHÈQUE</p>
-    <h1>Backing tracks</h1>
-    <p>Importez, retrouvez et écoutez vos morceaux de travail.</p>
-  </div>
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Mes fichiers</p>
+      <h1>Bibliothèque</h1>
+      <p class="subtitle">Importez vos backing tracks, écoutez-les ici ou faites-les passer dans un effet du catalogue.</p>
+    </div>
+    <div class="stats"><span class="stat"><b>{{ total() }}</b> pistes</span></div>
+  </header>
 
   <div class="grid">
     <article class="card">
@@ -32,7 +35,7 @@
           </div>
         }
 
-        <button type="submit" [disabled]="!file() || !!fileError() || uploading()">
+        <button type="submit" class="btn-block" [disabled]="!file() || !!fileError() || uploading()">
           <app-icon name="upload" /> {{ uploading() ? 'Envoi en cours…' : 'Envoyer' }}
         </button>
       </form>
@@ -49,7 +52,7 @@
 
     <article class="card">
       <div class="row">
-        <h2><app-icon name="music" /> Mes pistes <span class="badge badge-neutral">{{ total() }}</span></h2>
+        <h2><app-icon name="music" /> Mes pistes</h2>
         <button type="button" class="btn-secondary btn-sm" (click)="load()" [disabled]="loading()"><app-icon name="refresh" /> Actualiser</button>
       </div>
 

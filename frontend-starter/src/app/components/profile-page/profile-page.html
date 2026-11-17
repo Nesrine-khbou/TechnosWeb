@@ -1,19 +1,35 @@
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Compte</p>
+    <h1>Profil</h1>
+    <p class="subtitle">Vos informations personnelles.</p>
+  </div>
+</header>
+
 <section class="card">
-  <h1>Mon profil</h1>
   @if (auth.currentUser(); as user) {
-    <p>
-      <b>{{ user.name }}</b><br />{{ user.email }}<br />
-      Membre depuis {{ user.createdAt.slice(0, 10) }}
-    </p>
+    <div class="identity">
+      <span class="avatar avatar-lg" aria-hidden="true">{{ user.name.charAt(0).toUpperCase() }}</span>
+      <div>
+        <h2>{{ user.name }}</h2>
+        <p class="muted">{{ user.email }}</p>
+        <span class="badge badge-neutral">Membre depuis le {{ user.createdAt.slice(0, 10).split('-').reverse().join('/') }}</span>
+      </div>
+    </div>
+
     <form [formGroup]="form" (ngSubmit)="save()">
-      <label>Nouveau nom<input formControlName="name" (input)="success.set('')" /></label>
-      <button type="submit" [disabled]="saving() || unchanged()">
-        {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
-      </button>
-      @if (unchanged() && !success()) {
-        <small class="hint">Modifiez le nom pour pouvoir l'enregistrer.</small>
-      }
+      <label>Nom affiché<input formControlName="name" (input)="success.set('')" /></label>
+      <div class="form-actions">
+        <button type="submit" [disabled]="saving() || unchanged()">
+          {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
+        </button>
+        @if (unchanged() && !success()) {
+          <small class="hint">Modifiez le nom pour pouvoir l'enregistrer.</small>
+        }
+      </div>
     </form>
+  } @else {
+    <p class="muted">Chargement du profil…</p>
   }
   <div aria-live="polite">
     @if (success()) {

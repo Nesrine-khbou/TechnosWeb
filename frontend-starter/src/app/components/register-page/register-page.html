@@ -1,4 +1,6 @@
+<div class="auth-page">
 <section class="card">
+  <span class="brand-mark auth-logo" aria-hidden="true"><app-icon name="music" /></span>
   <h1>Créer un compte</h1>
   <p class="subtitle">Importez vos pistes et jouez-les à travers les effets du catalogue.</p>
   <form [formGroup]="form" (ngSubmit)="submit()">
@@ -30,10 +32,11 @@
         <small>Force : {{ strength().label }}</small>
       }
     </div>
-    <button type="submit">Créer mon compte</button>
+    <button type="submit" class="btn-block">Créer mon compte</button>
   </form>
   @if (error()) {
     <p class="error">{{ error() }}</p>
   }
   <p><a routerLink="/login">Déjà inscrit ?</a></p>
 </section>
+</div>

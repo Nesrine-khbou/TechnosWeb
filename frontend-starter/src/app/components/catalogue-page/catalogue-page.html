@@ -1,15 +1,15 @@
 <section class="catalogue-page">
-  <div class="hero">
-    <div class="hero-copy">
-      <p class="eyebrow">STUDIO · CATALOGUE WAM</p>
-      <h1>Effets et instruments</h1>
-      <p>Choisissez un objet, touchez ses boutons en 2D ou en 3D : il joue vos pistes ou ses propres notes.</p>
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Studio</p>
+      <h1>Catalogue</h1>
+      <p class="subtitle">Effets et instruments Web Audio. Touchez un bouton de l’objet pour l’entendre, en 2D ou en 3D.</p>
     </div>
-    <div class="hero-metrics" aria-label="Contenu du catalogue">
-      <div class="hero-metric"><strong>{{ kindCounts().effect }}</strong><span>effets</span></div>
-      <div class="hero-metric"><strong>{{ kindCounts().instrument }}</strong><span>instruments</span></div>
+    <div class="stats" aria-label="Contenu du catalogue">
+      <span class="stat"><b>{{ kindCounts().effect }}</b> effets</span>
+      <span class="stat"><b>{{ kindCounts().instrument }}</b> instruments</span>
     </div>
-  </div>
+  </header>
 
   @if (loadError()) {
     <p class="error notice" role="alert">{{ loadError() }}</p>
@@ -19,12 +19,12 @@
     <div class="catalogue-layout">
       <aside class="catalogue-list card" aria-label="Préréglages disponibles">
         <label class="search-label">
-          Rechercher un préréglage
+          <span class="sr-only">Rechercher un objet</span>
           <input
             type="search"
             [value]="search()"
             (input)="onSearchInput($event)"
-            placeholder="Ex. Big Muff"
+            placeholder="Rechercher un objet…"
           />
         </label>
         <div class="kind-filter" role="group" aria-label="Filtrer par type">
@@ -62,9 +62,9 @@
         @if (selectedPreset(); as preset) {
           <header class="preview-header">
             <div>
-              <p class="eyebrow">PRÉRÉGLAGE</p>
+              <span class="badge" [class]="'badge-' + kindOf(preset)">{{ kindLabel(preset) }}</span>
               <h2>{{ preset.title }}</h2>
-              <p class="muted">{{ preset.descriptor.controls.length }} contrôles · ratio {{ preset.descriptor.aspect_ratio ?? 1 }}</p>
+              <p class="muted">{{ preset.descriptor.controls.length }} contrôles</p>
             </div>
             <div class="mode-switch" role="group" aria-label="Mode de prévisualisation">
               <button
@@ -72,13 +72,13 @@
                 [class.active]="mode() === '2d'"
                 [attr.aria-pressed]="mode() === '2d'"
                 (click)="setMode('2d')"
-              >2D</button>
+              ><app-icon name="layers" /> 2D</button>
               <button
                 type="button"
                 [class.active]="mode() === '3d'"
                 [attr.aria-pressed]="mode() === '3d'"
                 (click)="setMode('3d')"
-              >3D</button>
+              ><app-icon name="cube" /> 3D</button>
             </div>
           </header>
 

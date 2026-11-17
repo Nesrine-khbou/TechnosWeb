@@ -33,6 +33,18 @@ Les règles de code sont dans `frontend-starter/CLAUDE.md` (→ `AGENTS.md`, `be
 - Bibliothèque : couleurs vertes remplacées par le thème terre cuite, cartes épurées (nom de fichier seulement s'il diffère du titre, date sur une ligne), boutons icônes lecture/suppression, pagination avec chevrons, état vide.
 - Connexion / inscription : sous-titres.
 - Vérifications : build OK, 28 tests OK, captures desktop + mobile (390 px) relues, test du son au toucher relancé (identique).
+- Retour de l'étudiante : « je ne vois pas de grands changements » → refonte complète ci-dessous.
+
+**Refonte complète : thème « studio sombre » (choix de l'étudiante parmi 3 propositions)**
+- `styles.css` réécrit : palette sombre (`--bg #0b0d12`, surfaces `#12151c`/`#181c25`/`#20252f`, accent violet `#8b5cf6`), police Inter (Google Fonts dans `index.html`). Les anciens noms de variables (`--ink`, `--paper`, `--line`, `--accent-pale`, `--navy`…) sont redirigés vers la nouvelle palette.
+- Coquille : barre latérale à gauche (`.shell`, `.sidebar`) avec logo dégradé, liens à icônes, page active marquée, utilisateur connecté (avatar à initiales, nom, email) + Déconnexion en bas ; en dessous de 900 px elle devient une barre du haut (`grid-template-rows: auto 1fr`, sinon la barre s'étirait).
+- `AppComponent` charge le profil au démarrage si un token existe (pour afficher le nom).
+- Grands bandeaux `.hero` remplacés par des en-têtes de page (`.page-header`, surtitre, sous-titre, pastilles de statistiques).
+- Catalogue : liste d'objets défilante avec filtre, scène 2D sur fond sombre (halo + trame de points), boutons de l'objet en surbrillance violette, sélecteur 2D/3D à icônes ; fond de la scène 3D Babylon passé en sombre (`clearColor`).
+- Studio et clavier : panneaux sombres, touches actives violettes lumineuses.
+- Bibliothèque : pistes en liste façon playlist (ligne en cours surlignée), zone de dépôt de fichier en pointillés.
+- Connexion / inscription : carte centrée avec logo ; Profil : avatar, badge « Membre depuis », formulaire.
+- Vérifications : `tsc` OK, build OK, 28 tests OK, captures desktop + mobile relues, test du son au toucher identique (Big Muff 0,27, Synth 101 3D 0,41 → 0,69, Marimba 0,03).
 
 ### 2026-10-19
 

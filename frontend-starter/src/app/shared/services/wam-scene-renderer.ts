@@ -244,7 +244,8 @@ export class WamSceneRenderer {
       const scene = new B.Scene(engine);
       this.engine = engine;
       this.scene = scene;
-      scene.clearColor = new B.Color4(0.94, 0.93, 0.91, 1);
+      // Fond identique à la scène 2D du thème sombre (#0a0c10).
+      scene.clearColor = new B.Color4(0.04, 0.047, 0.063, 1);
 
       const aspect = Math.max(0.45, Math.min(3.5, descriptor.aspect_ratio ?? 1));
       const size = Math.max(0.4, Math.min(1.5, descriptor.size ?? 1));

@@ -1,4 +1,6 @@
+<div class="auth-page">
 <section class="card">
+  <span class="brand-mark auth-logo" aria-hidden="true"><app-icon name="music" /></span>
   <h1>Connexion</h1>
   <p class="subtitle">Retrouvez votre bibliothèque audio et le studio WAM.</p>
   <form [formGroup]="form" (ngSubmit)="submit()">
@@ -16,10 +18,11 @@
         <app-icon [name]="showPassword() ? 'eye-off' : 'eye'" />
       </button>
     </div>
-    <button type="submit">Se connecter</button>
+    <button type="submit" class="btn-block">Se connecter</button>
   </form>
   @if (error()) {
     <p class="error">{{ error() }}</p>
   }
   <p><a routerLink="/register">Créer un compte</a></p>
 </section>
+</div>

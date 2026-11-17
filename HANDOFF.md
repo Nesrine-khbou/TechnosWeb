@@ -1,6 +1,6 @@
 # HANDOFF — état du projet
 
-> À lire en début de session : « Lis HANDOFF.md et CLAUDE.md ». Dernière mise à jour : 2026-11-17 (son au toucher + interface plus professionnelle).
+> À lire en début de session : « Lis HANDOFF.md et CLAUDE.md ». Dernière mise à jour : 2026-11-17 (refonte complète « studio sombre »).
 
 ## Lancer le projet
 
@@ -52,6 +52,7 @@ cd frontend-starter && npm start   # http://localhost:4200/catalogue
 | Curseurs reliés aux boutons de l'objet, volume, valeurs par défaut | ✅ fait |
 | Plugin indisponible (Clarinet 404) : message d'erreur + Réessayer | ✅ fait |
 | Tests : 28 Vitest OK, build OK, `tsc` OK | ✅ fait |
+| **Refonte « studio sombre »** : barre latérale, en-têtes de page, palette sombre + accent violet, police Inter, bibliothèque en playlist, connexion centrée, scène 3D sombre | ✅ fait (captures desktop + mobile) |
 | Interface plus professionnelle : icônes SVG (fini les émojis), en-tête « Guitar Practice Cloud » corrigé, filtre Effets/Instruments, badges, interrupteurs, bibliothèque harmonisée (terre cuite) | ✅ fait (captures desktop + mobile) |
 | Idées suivantes : choisir la note jouée au toucher, enchaîner plusieurs effets, enregistrer le résultat | ⬜ |
 
@@ -81,6 +82,7 @@ cd frontend-starter && npm start   # http://localhost:4200/catalogue
 
 ## Fichiers clés modifiés
 
+- `frontend-starter/src/styles.css` : thème sombre complet (variables de couleur, coquille `.shell`/`.sidebar`, `.page-header`, formulaires, boutons, badges) ; `components/app/` : barre latérale.
 - `frontend-starter/src/app/components/icon/` : icônes SVG (`<app-icon name="play" />`) ; `src/styles.css` : boutons, select, interrupteurs, badges partagés.
 - `frontend-starter/src/app/components/catalogue-page/` : recherche et prévisualisations 2D/3D du catalogue.
 - `frontend-starter/src/app/components/wam-studio/` : studio sonore (plugin, piste, réglages) ; `components/midi-keyboard/` : clavier piano.
