@@ -1,14 +1,21 @@
 :host { display: block; min-width: 0; }
 
 .visualizer {
+  --wave-glow: rgba(56, 189, 248, 0.055);
+  --wave-live: #7dd3fc;
   margin: 0;
   padding: 0.75rem;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 50% 50%, rgba(139, 92, 246, 0.08), transparent 72%),
+    radial-gradient(ellipse at 50% 50%, var(--wave-glow), transparent 72%),
     linear-gradient(145deg, #10131b, #121620);
   border: 1px solid var(--border);
   border-radius: 9px;
+}
+
+.visualizer.tone-violet {
+  --wave-glow: rgba(139, 92, 246, 0.045);
+  --wave-live: #c4b5fd;
 }
 
 .visualizer figcaption {
@@ -45,9 +52,9 @@
 .live i {
   width: 0.4rem;
   height: 0.4rem;
-  background: var(--accent-text);
+  background: var(--wave-live);
   border-radius: 50%;
-  box-shadow: 0 0 8px var(--accent);
+  box-shadow: 0 0 6px currentColor;
 }
 
 canvas {

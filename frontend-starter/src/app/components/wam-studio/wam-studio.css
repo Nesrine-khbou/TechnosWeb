@@ -1,4 +1,4 @@
-:host { display: block; }
+:host { --studio-blue: var(--info); --studio-blue-soft: var(--info-soft); display: block; }
 
 .studio { display: grid; gap: 1rem; margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
 .studio-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
@@ -22,10 +22,21 @@
 .visualizer-panel { gap: 0.7rem; }
 .visualizer-panel app-audio-visualizer { width: min(94%, 920px); margin-inline: auto; }
 .panel p { margin: 0; }
+.comparison-panel { gap: 0.85rem; }
+.signal-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
+.signal-version { display: grid; align-content: start; gap: 0.7rem; min-width: 0; padding: 0.85rem; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; transition: border-color 140ms ease, background-color 140ms ease; }
+.signal-version.selected { background: color-mix(in srgb, var(--accent-soft) 30%, var(--surface-1)); border-color: var(--accent); }
+.signal-version.original-version.selected { background: color-mix(in srgb, var(--studio-blue-soft) 68%, var(--surface-1)); border-color: var(--studio-blue); }
+.signal-version-header { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.signal-version-header h5 { margin: 0; color: var(--text); font-size: 0.88rem; font-weight: 650; }
+.signal-version-header p { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.75rem; }
+.signal-version app-audio-visualizer { width: 100%; }
+.signal-version.original-version button.version-selected { color: #93c5fd; background: var(--studio-blue-soft); border-color: #60a5fa66; }
+.signal-version.processed-version button.version-selected { color: #c4b5fd; background: #8b5cf61a; border-color: #8b5cf655; }
 
 .parameter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 1rem 1.5rem; }
 .field { display: grid; gap: 0.4rem; margin: 0; color: var(--text-soft); font-size: 0.82rem; font-weight: 550; }
-.slider input { width: 100%; }
+.slider input { width: 100%; accent-color: var(--studio-blue); }
 .slider-label { display: flex; justify-content: space-between; gap: 0.5rem; }
 .slider-label output { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 label.toggle { font-size: 0.86rem; }
@@ -36,4 +47,5 @@ label.toggle { font-size: 0.86rem; }
 
 @media (max-width: 640px) {
   .visualizer-panel app-audio-visualizer { width: 100%; }
+  .signal-comparison { grid-template-columns: 1fr; }
 }

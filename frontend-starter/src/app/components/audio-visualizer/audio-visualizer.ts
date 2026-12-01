@@ -8,10 +8,12 @@ import { AfterViewInit, Component, DestroyRef, ElementRef, NgZone, PLATFORM_ID, 
 })
 export class AudioVisualizerComponent implements AfterViewInit {
   private static readonly SILENCE_THRESHOLD = 0.025;
-  private static readonly TARGET_AMPLITUDE = 0.45;
-  private static readonly MAX_DISPLAY_GAIN = 3;
+  private static readonly TARGET_AMPLITUDE = 0.32;
+  private static readonly MAX_DISPLAY_GAIN = 2;
 
   readonly analyser = input.required<AnalyserNode>();
+  readonly fixedGain = input<number | null>(null);
+  readonly tone = input<'blue' | 'violet'>('blue');
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('waveform');
   private readonly platformId = inject(PLATFORM_ID);
   private readonly zone = inject(NgZone);
@@ -99,7 +101,7 @@ export class AudioVisualizerComponent implements AfterViewInit {
     context.beginPath();
     context.moveTo(0, center);
     context.lineTo(this.width, center);
-    context.strokeStyle = 'rgba(196, 181, 253, 0.2)';
+    context.strokeStyle = 'rgba(148, 163, 184, 0.2)';
     context.stroke();
   }
 
@@ -112,11 +114,16 @@ export class AudioVisualizerComponent implements AfterViewInit {
     let peak = 0;
     for (const sample of this.samples) peak = Math.max(peak, Math.abs(sample));
 
-    const targetGain = peak < AudioVisualizerComponent.SILENCE_THRESHOLD
-      ? 1
-      : Math.min(AudioVisualizerComponent.MAX_DISPLAY_GAIN, AudioVisualizerComponent.TARGET_AMPLITUDE / peak);
-    const smoothing = targetGain < this.displayGain ? 0.28 : 0.12;
-    this.displayGain += (targetGain - this.displayGain) * smoothing;
+    const fixedGain = this.fixedGain();
+    if (fixedGain !== null) {
+      this.displayGain = fixedGain;
+    } else {
+      const targetGain = peak < AudioVisualizerComponent.SILENCE_THRESHOLD
+        ? 1
+        : Math.min(AudioVisualizerComponent.MAX_DISPLAY_GAIN, AudioVisualizerComponent.TARGET_AMPLITUDE / peak);
+      const smoothing = targetGain < this.displayGain ? 0.28 : 0.12;
+      this.displayGain += (targetGain - this.displayGain) * smoothing;
+    }
 
     context.beginPath();
     context.moveTo(0, center);
@@ -128,9 +135,12 @@ export class AudioVisualizerComponent implements AfterViewInit {
     context.lineTo(this.width, center);
     context.closePath();
     const fill = context.createLinearGradient(0, center - amplitude, 0, center + amplitude);
-    fill.addColorStop(0, 'rgba(167, 139, 250, 0.15)');
-    fill.addColorStop(0.5, 'rgba(167, 139, 250, 0.025)');
-    fill.addColorStop(1, 'rgba(167, 139, 250, 0.15)');
+    const palette = this.tone() === 'blue'
+      ? { fill: 'rgba(96, 165, 250, 0.1)', center: 'rgba(96, 165, 250, 0.02)', stroke: '#93c5fd', glow: 'rgba(56, 189, 248, 0.32)' }
+      : { fill: 'rgba(167, 139, 250, 0.08)', center: 'rgba(167, 139, 250, 0.015)', stroke: '#c4b5fd', glow: 'rgba(139, 92, 246, 0.28)' };
+    fill.addColorStop(0, palette.fill);
+    fill.addColorStop(0.5, palette.center);
+    fill.addColorStop(1, palette.fill);
     context.fillStyle = fill;
     context.fill();
 
@@ -142,12 +152,12 @@ export class AudioVisualizerComponent implements AfterViewInit {
       if (index === 0) context.moveTo(x, y);
       else context.lineTo(x, y);
     }
-    context.strokeStyle = '#c4b5fd';
-    context.lineWidth = 2.5;
+    context.strokeStyle = palette.stroke;
+    context.lineWidth = 2.2;
     context.lineJoin = 'round';
     context.lineCap = 'round';
-    context.shadowColor = 'rgba(139, 92, 246, 0.55)';
-    context.shadowBlur = 8;
+    context.shadowColor = palette.glow;
+    context.shadowBlur = 5;
     context.stroke();
     context.shadowBlur = 0;
   }

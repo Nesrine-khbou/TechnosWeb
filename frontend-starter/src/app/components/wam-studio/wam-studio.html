@@ -46,7 +46,54 @@
     }
     @case ('ready') {
       <div class="studio-body">
-        @if (analyser(); as analyser) {
+        @if (kind() === 'effect') {
+          <div class="panel comparison-panel">
+            <div class="panel-title">
+              <h4>Comparer les versions</h4>
+              <span class="muted small">La lecture reste synchronisée</span>
+            </div>
+            <div class="signal-comparison">
+              @if (sourceAnalyser(); as sourceAnalyser) {
+                <section class="signal-version original-version" [class.selected]="!effectEnabled()">
+                  <div class="signal-version-header">
+                    <div>
+                      <h5>Original</h5>
+                      <p>Sans effet</p>
+                    </div>
+                    <button
+                      type="button"
+                      class="btn-secondary btn-sm"
+                      [class.version-selected]="!effectEnabled()"
+                      [attr.aria-pressed]="!effectEnabled()"
+                      aria-label="Écouter la piste originale"
+                      (click)="selectAudioVersion('original')"
+                    >Écouter</button>
+                  </div>
+                  <app-audio-visualizer [analyser]="sourceAnalyser" [fixedGain]="1" tone="blue" />
+                </section>
+              }
+              @if (processedAnalyser(); as processedAnalyser) {
+                <section class="signal-version processed-version" [class.selected]="effectEnabled()">
+                  <div class="signal-version-header">
+                    <div>
+                      <h5>Avec effet</h5>
+                      <p>Signal traité par le plugin</p>
+                    </div>
+                    <button
+                      type="button"
+                      class="btn-secondary btn-sm"
+                      [class.version-selected]="effectEnabled()"
+                      [attr.aria-pressed]="effectEnabled()"
+                      aria-label="Écouter le signal avec effet"
+                      (click)="selectAudioVersion('processed')"
+                    >Écouter</button>
+                  </div>
+                  <app-audio-visualizer [analyser]="processedAnalyser" [fixedGain]="1" tone="violet" />
+                </section>
+              }
+            </div>
+          </div>
+        } @else if (analyser(); as analyser) {
           <div class="panel visualizer-panel">
             <div class="panel-title">
               <h4>Signal de sortie</h4>
@@ -88,10 +135,6 @@
 
             <app-audio-player #player [src]="trackUrl()" [autoplay]="autoPlay()" [loop]="true" [showVolume]="false" />
 
-            <label class="toggle">
-              <input type="checkbox" [checked]="effectEnabled()" (change)="onEffectToggle($event)" />
-              <span>Effet activé <small class="muted">— désactivez pour comparer avec le son original</small></span>
-            </label>
           </div>
         }
 

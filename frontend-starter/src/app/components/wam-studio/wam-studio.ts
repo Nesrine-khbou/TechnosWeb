@@ -63,6 +63,8 @@ export class WamStudioComponent {
   readonly volume = signal(0.8);
   readonly effectEnabled = signal(true);
   readonly analyser = signal<AnalyserNode | null>(null);
+  readonly sourceAnalyser = signal<AnalyserNode | null>(null);
+  readonly processedAnalyser = signal<AnalyserNode | null>(null);
 
   readonly tracks = signal<Track[]>([]);
   readonly tracksTotal = signal(0);
@@ -87,6 +89,8 @@ export class WamStudioComponent {
   private context?: AudioContext;
   private output?: GainNode;
   private analyserNode?: AnalyserNode;
+  private sourceAnalyserNode?: AnalyserNode;
+  private processedAnalyserNode?: AnalyserNode;
   private wet?: GainNode;
   private dry?: GainNode;
   private connectedPlayer?: HTMLAudioElement;
@@ -196,8 +200,16 @@ export class WamStudioComponent {
       this.analyserNode.connect(context.destination);
       this.analyser.set(this.analyserNode);
       this.wet = new GainNode(context, { gain: this.effectEnabled() ? 1 : 0 });
+      this.dry = new GainNode(context, { gain: this.effectEnabled() ? 0 : 1 });
+      this.sourceAnalyserNode = new AnalyserNode(context, { fftSize: 2048 });
+      this.processedAnalyserNode = new AnalyserNode(context, { fftSize: 2048 });
+      this.sourceAnalyserNode.connect(this.dry);
+      this.processedAnalyserNode.connect(this.wet);
+      this.dry.connect(this.output);
       this.wet.connect(this.output);
-      instance.audioNode.connect(this.wet);
+      this.sourceAnalyser.set(this.sourceAnalyserNode);
+      this.processedAnalyser.set(this.processedAnalyserNode);
+      instance.audioNode.connect(this.processedAnalyserNode);
 
       await this.session.attach(instance.audioNode, this.preset().descriptor);
       if (id !== this.loadId) return;
@@ -220,6 +232,8 @@ export class WamStudioComponent {
     this.playerSource?.disconnect();
     this.dry?.disconnect();
     this.wet?.disconnect();
+    this.sourceAnalyserNode?.disconnect();
+    this.processedAnalyserNode?.disconnect();
     this.output?.disconnect();
     this.analyserNode?.disconnect();
     if (this.instance) {
@@ -228,7 +242,10 @@ export class WamStudioComponent {
     }
     this.instance = this.output = this.wet = this.dry = undefined;
     this.analyserNode = undefined;
+    this.sourceAnalyserNode = this.processedAnalyserNode = undefined;
     this.analyser.set(null);
+    this.sourceAnalyser.set(null);
+    this.processedAnalyser.set(null);
     this.connectedPlayer = this.playerSource = undefined;
     this.revokeTrackUrl();
 
@@ -297,12 +314,14 @@ export class WamStudioComponent {
     if (this.output && this.context) this.output.gain.setTargetAtTime(value, this.context.currentTime, 0.02);
   }
 
-  /** Effet activé : le son passe par le plugin ; désactivé : son original, pour comparer. */
-  onEffectToggle(event: Event): void {
-    const checkbox = event.target;
-    if (!(checkbox instanceof HTMLInputElement)) return;
-    this.effectEnabled.set(checkbox.checked);
+  /** Sélectionne le signal original ou celui traité par l'effet. */
+  selectAudioVersion(version: 'original' | 'processed'): void {
+    this.effectEnabled.set(version === 'processed');
     this.applyEffectRouting();
+    const player = this.connectedPlayer;
+    if (this.trackUrl() && player?.paused) {
+      void player.play().catch((error: unknown) => console.error('[WamStudio] Lecture refusée', error));
+    }
   }
 
   onParameterInput(state: ParameterState, event: Event): void {
@@ -337,10 +356,9 @@ export class WamStudioComponent {
     if (this.connectedPlayer === player || !this.context || !this.instance || !this.output) return;
     this.connectedPlayer = player;
     this.playerSource = this.context.createMediaElementSource(player);
-    this.dry = new GainNode(this.context, { gain: this.effectEnabled() ? 0 : 1 });
-    this.dry.connect(this.output);
+    if (!this.sourceAnalyserNode) return;
+    this.playerSource.connect(this.sourceAnalyserNode);
     this.playerSource.connect(this.instance.audioNode);
-    this.playerSource.connect(this.dry);
   }
 
   private applyEffectRouting(): void {

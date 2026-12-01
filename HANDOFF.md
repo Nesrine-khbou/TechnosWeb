@@ -1,6 +1,6 @@
 # HANDOFF — état du projet
 
-> À lire en début de session : « Lis HANDOFF.md et CLAUDE.md ». Dernière mise à jour : 2026-12-01 (échelle moins sensible, visualiseur resserré et lecteur personnalisé ; build/tests OK).
+> À lire en début de session : « Lis HANDOFF.md et CLAUDE.md ». Dernière mise à jour : 2026-12-01 (palette sonore équilibrée bleu/violet et échelle visuelle réduite ; build/tests OK).
 
 ## Lancer le projet
 
@@ -50,10 +50,10 @@ cd frontend-starter && npm start   # http://localhost:4200/catalogue
 | **Toucher un bouton de l'objet (2D ou 3D) produit le son** : plugin chargé au 1er contact, effet → piste lancée (1re de la bibliothèque si aucune), instrument → note Do4 rejouée toutes les 0,45 s tant que le bouton est tenu | ✅ testé (Big Muff 2D, Synth 101 3D, Marimba 2D) |
 | Glisser un bouton de l'objet vers le haut/bas (2D et 3D), molette et flèches en 2D ; les boutons 2D/3D tournent avec la valeur ; la caméra 3D tourne toujours hors des boutons | ✅ testé |
 | « Activer le son » : chargement du vrai plugin WAM (`wam_url`) au clic (reste possible) | ✅ fait |
-| Effets : piste de la bibliothèque → plugin → haut-parleurs, effet on/off | ✅ testé (Big Muff, KVerb) |
+| Effets : piste de la bibliothèque → plugin → haut-parleurs, comparaison visible original/traité avec sélection A/B | ✅ build/tests OK ; deux visualiseurs à échelle commune ; sélectionner démarre la piste si besoin ; sélection testée dans Chrome, écoute A/B à vérifier avec une piste connectée |
 | Instruments : clavier piano à l'écran + clavier d'ordinateur, octaves | ✅ testé (Synth 101, Marimba) |
-| Visualisation temps réel, échelle moins sensible et largeur réduite | ✅ build/tests OK ; Chrome Pro54 : signal ~67 px sur 140 px, largeur ~468 px |
-| Lecteur audio personnalisé dans le studio sonore et la bibliothèque | ✅ build/tests OK ; lecture/pause, progression, temps, volume et sourdine |
+| Visualisation temps réel, échelle moins sensible et largeur réduite | ✅ build/tests OK ; cible adaptative 0,32/gain max ×2 ; comparatif A/B à gain commun ×1 ; palette bleue et violette atténuée, Chrome vérifié |
+| Lecteur audio personnalisé dans le studio sonore et la bibliothèque | ✅ lecture/pause, progression, temps, volume et sourdine ; contrôles bleus |
 | Curseurs reliés aux boutons de l'objet, volume, valeurs par défaut | ✅ fait |
 | Plugin indisponible (Clarinet 404) : message d'erreur + Réessayer | ✅ fait |
 | Tests : 28 Vitest OK, build OK, `tsc` OK | ✅ fait |

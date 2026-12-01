@@ -1,4 +1,10 @@
-:host { display: block; min-width: 0; }
+:host {
+  --player-accent: #60a5fa;
+  --player-accent-strong: #3b82f6;
+  --player-focus: #93c5fd;
+  display: block;
+  min-width: 0;
+}
 
 .audio-engine {
   position: absolute;
@@ -36,11 +42,11 @@
   width: 2.4rem;
   height: 2.4rem;
   color: #fff;
-  background: var(--accent);
+  background: var(--player-accent-strong);
   border-radius: 50%;
 }
 
-.play-button:hover:not(:disabled) { background: var(--accent-hover); }
+.play-button:hover:not(:disabled) { background: #2563eb; }
 .play-button app-icon { width: 1rem; height: 1rem; }
 
 .timeline { display: grid; flex: 1 1 auto; gap: 0.4rem; min-width: 0; }
@@ -58,7 +64,7 @@
   cursor: pointer;
 }
 
-.timeline input { width: 100%; background: linear-gradient(to right, var(--accent) 0, var(--accent) var(--progress), var(--border-strong) var(--progress), var(--border-strong) 100%); }
+.timeline input { width: 100%; background: linear-gradient(to right, var(--player-accent) 0, var(--player-accent) var(--progress), var(--border-strong) var(--progress), var(--border-strong) 100%); }
 .volume-control { display: flex; flex: 0 0 auto; align-items: center; gap: 0.35rem; }
 .volume-button { width: 1.8rem; height: 1.8rem; }
 .volume-control input { width: 4.5rem; }
@@ -68,27 +74,27 @@
   width: 0.65rem;
   height: 0.65rem;
   appearance: none;
-  background: var(--accent-text);
+  background: var(--player-accent);
   border: 2px solid var(--surface);
   border-radius: 50%;
-  box-shadow: 0 0 0 1px var(--accent);
+  box-shadow: 0 0 0 1px var(--player-accent);
 }
 
 .timeline input::-moz-range-thumb,
 .volume-control input::-moz-range-thumb {
   width: 0.5rem;
   height: 0.5rem;
-  background: var(--accent-text);
+  background: var(--player-accent);
   border: 2px solid var(--surface);
   border-radius: 50%;
-  box-shadow: 0 0 0 1px var(--accent);
+  box-shadow: 0 0 0 1px var(--player-accent);
 }
 
 .timeline input:focus-visible,
 .volume-control input:focus-visible,
 .play-button:focus-visible,
 .volume-button:focus-visible {
-  outline: 2px solid var(--accent-text);
+  outline: 2px solid var(--player-focus);
   outline-offset: 3px;
 }
 
