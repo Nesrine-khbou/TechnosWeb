@@ -1,0 +1,110 @@
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Studio</p>
+    <h1>Ma table de studio</h1>
+    <p class="subtitle">Choisissez des effets et des instruments du catalogue et disposez-les sur la table, comme du vrai matériel.</p>
+  </div>
+  <div class="stats" aria-label="Objets sur la table">
+    <span class="stat"><b>{{ countOnTable().effect }}</b> effets</span>
+    <span class="stat"><b>{{ countOnTable().instrument }}</b> instruments</span>
+  </div>
+</header>
+
+@if (loadError()) {
+  <p class="card error" role="alert">{{ loadError() }}</p>
+} @else if (loading()) {
+  <p class="card muted" role="status">Chargement du catalogue…</p>
+} @else {
+  <div class="studio-layout">
+    <!-- Étagère : les objets du catalogue à poser sur la table. -->
+    <aside class="card shelf" aria-label="Objets disponibles">
+      <h2><app-icon name="grid" /> Matériel</h2>
+      <input type="search" class="shelf-search" placeholder="Rechercher…" [value]="search()" (input)="onSearchInput($event)" aria-label="Rechercher un objet" />
+      <div class="segmented" role="group" aria-label="Filtrer par type">
+        @for (option of kindOptions; track option.value) {
+          <button
+            type="button"
+            [class.active]="kindFilter() === option.value"
+            [attr.aria-pressed]="kindFilter() === option.value"
+            (click)="kindFilter.set(option.value)"
+          >{{ option.label }}</button>
+        }
+      </div>
+      <p class="shelf-hint">Glissez un objet sur la table, ou cliquez sur <b>+</b>.</p>
+      <ul class="shelf-list">
+        @for (preset of filteredPresets(); track preset.title) {
+          <li class="shelf-item" draggable="true" (dragstart)="onPaletteDragStart($event, preset)">
+            <span class="grip" aria-hidden="true">⋮⋮</span>
+            <span class="shelf-title">{{ preset.title }}</span>
+            <span class="badge" [class]="'badge-' + kindOf(preset)">{{ kindLabel(preset) }}</span>
+            <button type="button" class="icon-button btn-secondary add" (click)="addPreset(preset)" [attr.aria-label]="'Poser ' + preset.title + ' sur la table'">+</button>
+          </li>
+        } @empty {
+          <li class="muted empty">Aucun objet trouvé.</li>
+        }
+      </ul>
+    </aside>
+
+    <section class="card desk-card" aria-label="Table de studio">
+      <!-- Barre d'outils : actions sur l'objet sélectionné + options de la table. -->
+      <div class="toolbar">
+        @if (selected(); as sel) {
+          <div class="tool-group" role="group" [attr.aria-label]="'Actions sur ' + sel.preset.title">
+            <span class="selection-name"><span class="badge" [class]="'badge-' + kindOf(sel.preset)">{{ kindLabel(sel.preset) }}</span> {{ sel.preset.title }}</span>
+            <button type="button" class="btn-secondary btn-sm" (click)="resize(sel, -1)" [disabled]="sel.item.scale <= minScale" aria-label="Plus petit">−</button>
+            <span class="scale">{{ (sel.item.scale * 100).toFixed(0) }} %</span>
+            <button type="button" class="btn-secondary btn-sm" (click)="resize(sel, 1)" [disabled]="sel.item.scale >= maxScale" aria-label="Plus grand">+</button>
+            <button type="button" class="btn-secondary btn-sm" (click)="rotate(sel, -1)" aria-label="Pivoter à gauche"><app-icon name="rotate-ccw" /></button>
+            <button type="button" class="btn-secondary btn-sm" (click)="rotate(sel, 1)" aria-label="Pivoter à droite"><app-icon name="rotate-cw" /></button>
+            <button type="button" class="btn-secondary btn-sm" (click)="bringToFront(sel)"><app-icon name="layers" /> Premier plan</button>
+            <button type="button" class="btn-danger btn-sm" (click)="remove(sel)"><app-icon name="trash" /> Retirer</button>
+          </div>
+        } @else {
+          <p class="toolbar-hint muted">Cliquez sur un objet de la table pour le régler. Flèches = déplacer, R = pivoter, Suppr = retirer.</p>
+        }
+        <div class="tool-group end">
+          <label class="toggle"><input type="checkbox" [checked]="snapEnabled()" (change)="snapEnabled.set(!snapEnabled())" /> Grille magnétique</label>
+          <button type="button" class="btn-ghost btn-sm" (click)="clearTable()" [disabled]="placed().length === 0"><app-icon name="trash" /> Vider la table</button>
+        </div>
+      </div>
+
+      <!-- La table : repère fixe 1600 × 1000, affiché à la taille de l'écran. -->
+      <div
+        #table
+        class="desk"
+        [class.drop-active]="dropActive()"
+        [class.show-grid]="snapEnabled()"
+        (dragover)="onTableDragOver($event)"
+        (dragleave)="onTableDragLeave($event)"
+        (drop)="onTableDrop($event)"
+        (pointerdown)="select(null)"
+      >
+        @for (placed of placed(); track placed.item.id) {
+          <div
+            class="desk-item"
+            tabindex="0"
+            role="button"
+            [attr.aria-label]="placed.preset.title + ' — déplacer avec les flèches'"
+            [attr.aria-pressed]="selectedId() === placed.item.id"
+            [class.selected]="selectedId() === placed.item.id"
+            [class.dragging]="draggingId() === placed.item.id"
+            [style]="itemStyle(placed)"
+            (pointerdown)="onItemPointerDown($event, placed)"
+            (pointermove)="onItemPointerMove($event, placed)"
+            (pointerup)="onItemPointerUp($event)"
+            (pointercancel)="onItemPointerUp($event)"
+            (keydown)="onItemKeyDown($event, placed)"
+          >
+            <app-wam-pad [preset]="placed.preset" />
+            <span class="item-label">{{ placed.preset.title }}</span>
+          </div>
+        } @empty {
+          <div class="desk-empty">
+            <app-icon name="grid" />
+            <p><b>La table est vide.</b><br />Glissez des effets et des instruments depuis la liste « Matériel ».</p>
+          </div>
+        }
+      </div>
+    </section>
+  </div>
+}

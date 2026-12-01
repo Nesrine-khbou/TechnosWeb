@@ -13,6 +13,9 @@
       <a class="nav-link" routerLink="/catalogue" routerLinkActive ariaCurrentWhenActive="page">
         <app-icon name="grid" /> Catalogue
       </a>
+      <a class="nav-link" routerLink="/studio" routerLinkActive ariaCurrentWhenActive="page">
+        <app-icon name="desk" /> Studio
+      </a>
       @if (auth.token()) {
         <a class="nav-link" routerLink="/tracks" routerLinkActive ariaCurrentWhenActive="page">
           <app-icon name="music" /> Bibliothèque
