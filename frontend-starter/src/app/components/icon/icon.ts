@@ -26,6 +26,9 @@ const ICONS = {
   'user-plus': 'M16 21a6 6 0 0 0-12 0M10 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M22 11h-6',
   layers: 'M12 2l10 5-10 5L2 7zM2 17l10 5 10-5M2 12l10 5 10-5',
   cube: 'M21 16V8l-9-5-9 5v8l9 5zM3.3 7L12 12l8.7-5M12 22V12',
+  'rotate-ccw': 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5',
+  'rotate-cw': 'M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5',
+  desk: 'M2 8h20M4 8v12M20 8v12M4 14h16M7 8V5h4v3M14 8V4h3v4',
 } as const;
 
 export type IconName = keyof typeof ICONS;

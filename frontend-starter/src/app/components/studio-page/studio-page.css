@@ -1,0 +1,158 @@
+:host { display: block; }
+
+.studio-layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); align-items: start; gap: 1.25rem; }
+
+/* ---------- Étagère (liste des objets) ---------- */
+.shelf { position: sticky; top: 1.5rem; display: flex; max-height: calc(100vh - 3rem); flex-direction: column; gap: 0.7rem; padding: 1rem; }
+.shelf h2, .desk-card h2 { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-soft); }
+.shelf h2 app-icon { color: var(--accent-text); }
+.shelf-search {
+  padding-left: 2.35rem;
+  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237a8190' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 0.8rem center;
+}
+.segmented { display: flex; gap: 0.2rem; padding: 0.2rem; background: var(--bg); border: 1px solid var(--border); border-radius: 9px; }
+.segmented button { flex: 1; min-height: 30px; padding: 0.3rem 0.5rem; color: var(--muted); font-size: 0.8rem; background: transparent; border-radius: 6px; box-shadow: none; }
+.segmented button:hover:not(:disabled) { color: var(--text); background: var(--surface-2); }
+.segmented button.active { color: var(--text); background: var(--surface-3); }
+.shelf-hint { margin: 0; color: var(--muted); font-size: 0.78rem; }
+.shelf-hint b { color: var(--text-soft); }
+
+.shelf-list { display: grid; gap: 0.15rem; min-height: 0; margin: 0 -0.3rem; padding: 0 0.3rem; overflow-y: auto; list-style: none; scrollbar-color: var(--border-strong) transparent; scrollbar-width: thin; }
+.shelf-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.4rem 0.4rem 0.4rem 0.5rem;
+  color: var(--text-soft);
+  font-size: 0.86rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: grab;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+.shelf-item:hover { color: var(--text); background: var(--surface-2); border-color: var(--border); }
+.shelf-item:active { cursor: grabbing; }
+.grip { color: var(--border-strong); font-size: 0.7rem; letter-spacing: -2px; }
+.shelf-item:hover .grip { color: var(--muted); }
+.shelf-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shelf-item .add { width: 1.85rem; height: 1.85rem; font-size: 1.1rem; font-weight: 500; }
+.empty { padding: 1rem; }
+
+/* ---------- Table ---------- */
+.desk-card { display: grid; gap: 0.9rem; min-width: 0; padding: 1rem; }
+
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; min-height: 40px; }
+.tool-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.tool-group.end { margin-left: auto; gap: 0.9rem; }
+.selection-name { display: inline-flex; align-items: center; gap: 0.5rem; margin-right: 0.4rem; color: var(--text); font-weight: 650; }
+.scale { min-width: 3.2rem; color: var(--text-soft); font-size: 0.82rem; text-align: center; font-variant-numeric: tabular-nums; }
+.toolbar-hint { margin: 0; font-size: 0.82rem; }
+label.toggle { font-size: 0.84rem; }
+
+/* Plateau en bois sombre (noyer) avec rebord, vu de dessus. */
+.desk {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 40%, #ffffff0d, transparent 70%),
+    repeating-linear-gradient(92deg, #ffffff05 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(88deg, #00000014 0 1px, transparent 1px 23px),
+    linear-gradient(180deg, #3a2a20, #2a1d16 55%, #23170f);
+  border: 1px solid #000;
+  border-radius: 14px;
+  box-shadow:
+    inset 0 0 0 6px #1a110b,
+    inset 0 0 0 7px #4a3528,
+    inset 0 18px 40px #00000066,
+    0 20px 50px #00000080;
+  touch-action: none;
+  user-select: none;
+}
+/* Repères de la grille magnétique (25 unités = 1/64 de la largeur). */
+.desk.show-grid::before {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, #ffffff1a 1px, transparent 1.3px) 0 0 / calc(100% / 32) calc(100% / 20);
+  pointer-events: none;
+  content: "";
+}
+.desk.drop-active { box-shadow: inset 0 0 0 6px #1a110b, inset 0 0 0 7px var(--accent), inset 0 0 60px #8b5cf640, 0 20px 50px #00000080; }
+
+.desk-item {
+  position: absolute;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+  transform-origin: center;
+}
+/* Ombre douce posée sur la table : plusieurs couches de box-shadow, rendues proprement
+   dans tous les navigateurs (les ombres « filtre » laissaient des traces dans Safari). */
+.desk-item app-wam-pad {
+  border-radius: 3%;
+  box-shadow:
+    0 1px 2px #0000004d,
+    0 4px 8px #00000040,
+    0 12px 24px #00000040,
+    0 24px 48px #00000033;
+  transition: box-shadow 200ms ease;
+}
+.desk-item:hover app-wam-pad {
+  box-shadow:
+    0 2px 3px #00000059,
+    0 8px 16px #00000047,
+    0 18px 36px #00000047,
+    0 32px 64px #00000033;
+}
+.desk-item.selected app-wam-pad {
+  box-shadow:
+    0 0 0 2px #a78bfa,
+    0 0 18px 2px #8b5cf659,
+    0 8px 16px #00000047,
+    0 24px 48px #00000040;
+}
+.desk-item:focus-visible app-wam-pad { box-shadow: 0 0 0 2px #fff, 0 0 0 5px #8b5cf6, 0 12px 24px #00000040; }
+.desk-item.dragging { z-index: 1000; cursor: grabbing; }
+.desk-item.dragging app-wam-pad {
+  box-shadow:
+    0 0 0 2px #a78bfa,
+    0 6px 12px #00000047,
+    0 20px 40px #00000047,
+    0 40px 80px #00000040;
+  transition: none;
+}
+
+.item-label {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  max-width: 140%;
+  overflow: hidden;
+  padding: 0.12rem 0.5rem;
+  color: #e7dccf;
+  font-size: clamp(9px, 0.75vw, 12px);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: #120c08cc;
+  border: 1px solid #ffffff14;
+  border-radius: 999px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.desk-item.selected .item-label { color: #fff; border-color: #8b5cf6aa; }
+
+.desk-empty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 0.6rem; padding: 1rem; color: #cbb8a6; text-align: center; pointer-events: none; }
+.desk-empty app-icon { font-size: 2.2rem; color: #8c7462; }
+.desk-empty p { margin: 0; font-size: 0.9rem; line-height: 1.6; }
+.desk-empty b { color: #f1e6da; }
+
+.muted { color: var(--muted); }
+.error { color: var(--danger); }
+
+@media (max-width: 1000px) {
+  .studio-layout { grid-template-columns: 1fr; }
+  .shelf { position: static; max-height: 320px; }
+}

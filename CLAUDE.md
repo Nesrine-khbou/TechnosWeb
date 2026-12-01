@@ -22,6 +22,12 @@ Les règles de code sont dans `frontend-starter/CLAUDE.md` (→ `AGENTS.md`, `be
 - Retour de l’étudiante : la représentation 3D n’était pas correcte. Correction du renderer : vraies formes arrondies, matériaux PBR (métal, rugosité, alpha et faces), textures de texte adaptées aux dimensions, affichage 7 segments et caméra moins plongeante avec cadrage élargi.
 - Vérification visuelle sur l’instance locale : l’instrument complet tient dans le cadre ; on distingue le châssis arrondi, les panneaux, les commandes et le clavier. Pro54 reste premier dans la liste.
 - Vérifications après correction : `npm run build` OK, `npx vitest run src/app/shared/utils/` OK (30 tests). Une instance déjà présente occupait le port 4200 ; l’aperçu final a été validé sur le port 4301.
+### 2026-12-01
+
+**Commit et push de la page Studio**
+- Les travaux du 17/11 jusqu'à la refonte avaient déjà été commités par l'étudiante (`77346fb` son des objets, `cb5249b` interface). Restait la page Studio (table de studio + ombres Safari).
+- Avant le commit : `git fetch` (rien de nouveau chez Nesrine), aucun secret dans le diff, espace manquante corrigée dans `icon.ts` (`desk:`), build + tests relancés.
+- Travail interrompu à la demande de l'étudiante (aucun fichier créé) : **son et chaîne d'effets dans le studio** — idée retenue : signal de gauche à droite sur la table (piste de la bibliothèque et/ou instruments → effets triés par position x → sortie), câbles dessinés, interrupteur on/off par effet, panneau « Inspecteur » avec les réglages de l'objet sélectionné.
 
 ### 2026-11-17
 
@@ -56,6 +62,16 @@ Les règles de code sont dans `frontend-starter/CLAUDE.md` (→ `AGENTS.md`, `be
 - Bibliothèque : pistes en liste façon playlist (ligne en cours surlignée), zone de dépôt de fichier en pointillés.
 - Connexion / inscription : carte centrée avec logo ; Profil : avatar, badge « Membre depuis », formulaire.
 - Vérifications : `tsc` OK, build OK, 28 tests OK, captures desktop + mobile relues, test du son au toucher identique (Big Muff 0,27, Synth 101 3D 0,41 → 0,69, Marimba 0,03).
+- L'étudiante valide la refonte : « on garde comme ça ».
+
+**Nouvelle page Studio (`/studio`) : table de studio** — consigne : ne rien changer à l'existant
+- Lien « Studio » dans la barre latérale sous Catalogue ; route publique chargée à la demande.
+- Étagère « Matériel » à gauche : objets du catalogue (recherche, filtre Tous/Effets/Instruments), glisser-déposer vers la table ou bouton « + ».
+- Table en bois sombre (repère fixe 1600 × 1000 unités, affichée en % ; ratio 16/10) : déplacer à la souris, grille magnétique (25 unités, activable), barre d'outils de l'objet sélectionné (taille 50 %–200 %, pivoter ±15°, premier plan, retirer), « Vider la table » (confirmation), clavier (flèches, Maj+flèches, R / Maj+R, +/−, Suppr).
+- Disposition sauvegardée dans le navigateur (`localStorage`, clé `gpc_studio_layout`, lecture tolérante aux données abîmées).
+- Nouveaux fichiers : `components/studio-page/`, `components/wam-pad/` (dessin 2D d'un objet, copie du rendu du catalogue avec identifiants SVG uniques par objet, sinon plusieurs objets mélangent leurs dégradés), `shared/utils/wam-draw.ts` (fonctions de dessin copiées), `shared/utils/studio-layout.ts` + spec (6 tests), `shared/services/studio-layout.service.ts`. Fichiers existants touchés : seulement `routes.ts`, `app.html` (lien) et `icon.ts` (icônes desk, rotate). Catalogue non modifié.
+- Vérifications : `tsc` OK, build OK, 34 tests OK ; test Chrome : « + », glisser-déposer, déplacement souris, taille ×1,5, rotation 15°, premier plan, flèches, disposition retrouvée après rechargement.
+- Ombres des objets : `filter: drop-shadow` laissait des traînées violettes dans **Safari** (capture de l'étudiante) → remplacé par un `box-shadow` en 4 couches douces sur `app-wam-pad` (contour violet net quand l'objet est sélectionné). Icônes de rotation dessinées (`rotate-ccw`, `rotate-cw`).
 
 ### 2026-10-19
 

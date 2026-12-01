@@ -1,0 +1,35 @@
+/* Dessin 2D d'un objet WAM : mêmes règles que le catalogue. */
+:host { display: block; width: 100%; container-type: inline-size; }
+.pad { position: relative; width: 100%; overflow: hidden; border-radius: 3%; }
+.pad-surface, .control-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+.control-layer { pointer-events: none; }
+.visual-control { position: absolute; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #fff; text-align: center; border: 1px solid #ffffff50; border-radius: 9%; }
+.visual-control small { position: absolute; right: 2px; bottom: 1px; left: 2px; overflow: hidden; color: #fff; font-size: clamp(4px, 3.4cqw, 9px); line-height: 1.1; text-overflow: ellipsis; text-shadow: 0 1px 2px #000; white-space: nowrap; }
+.visual-control.cursor_control, .visual-control.grow_control, .visual-control.hash_control { background: var(--base-color); box-shadow: inset 0 2px 4px #ffffff66, 0 2px 4px #0005; }
+.knob, .grow-knob { position: relative; display: block; width: 68%; height: 68%; border: 2px solid #ffffff70; border-radius: 50%; background: linear-gradient(145deg, var(--accent-color), var(--base-color)); box-shadow: inset 0 -3px 5px #0007, 0 1px 3px #0006; }
+.knob i, .grow-knob i { position: absolute; top: 12%; left: 48%; width: 4px; height: 27%; border-radius: 4px; background: #fff; transform: rotate(22deg); transform-origin: 50% 100%; }
+.grow-knob { width: 78%; height: 78%; border: 5px solid var(--accent-color); background: radial-gradient(circle, var(--base-color) 42%, var(--accent-color) 44%, var(--base-color) 72%); }
+.color_control { border: 1px solid #ffffff80; background: linear-gradient(135deg, var(--low-color), var(--high-color)); }
+.color-range { position: relative; width: 78%; height: 18%; border: 1px solid #fff8; border-radius: 999px; background: linear-gradient(90deg, var(--low-color), var(--high-color)); }
+.color-range i { position: absolute; top: 50%; left: 63%; width: 9px; height: 22px; border: 1px solid #333; border-radius: 4px; background: white; transform: translate(-50%, -50%); }
+.visual-control.text { overflow: visible; border: 0; background: transparent; }
+.text-face { display: block; max-width: 100%; overflow: hidden; font-size: clamp(5px, 6cqw, 18px); font-weight: 800; line-height: 1; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 1px #0004; }
+.decoration { padding: 2%; border-color: var(--shape-outline); border-radius: 0; background: linear-gradient(var(--shape-top), var(--shape-bottom)); }
+.decoration-shape { width: 100%; height: 100%; }
+.morph_control { flex-direction: column; gap: 2%; border-radius: 8%; background: linear-gradient(135deg, var(--low-color), var(--high-color)); }
+.morph-shapes { display: flex; width: 100%; height: 68%; gap: 3%; }
+.morph-shapes svg { width: 50%; height: 100%; }
+.hash-pad { position: relative; display: block; width: 80%; height: 55%; background-color: var(--base-color); background-image: linear-gradient(var(--accent-color) 1px, transparent 1px), linear-gradient(90deg, var(--accent-color) 1px, transparent 1px); background-size: 25% 25%; }
+.hash-pad i { position: absolute; top: 38%; left: 58%; width: 14%; height: 24%; border-radius: 50%; background: #fff; box-shadow: 0 0 5px #000; }
+.visual-control[class*="3d_joystick_control"] { overflow: visible; border: 0; background: transparent; }
+.joystick { position: relative; display: block; width: 70%; height: 65%; border: 3px solid #888; border-radius: 50%; background: radial-gradient(ellipse, #444, #bfc5c2); }
+.joystick i { position: absolute; top: -30%; left: 47%; width: 12%; height: 85%; border-radius: 8px; background: linear-gradient(90deg, #777, #ddd, #555); transform: rotate(-12deg); }
+.joystick i::after { position: absolute; top: -12%; left: -115%; width: 330%; aspect-ratio: 1; border-radius: 50%; background: var(--accent-color); content: ''; }
+.visual-control.jauge { border: 0; background: #27312f99; }
+.gauge { position: relative; display: block; width: 82%; height: 20%; overflow: hidden; border: 1px solid #ffffffaa; border-radius: 99px; background: #17221f; }
+.gauge i { display: block; width: 64%; height: 100%; border-radius: inherit; background: var(--accent-color); box-shadow: 0 0 7px var(--accent-color); }
+.visual-control.input_control, .visual-control.output_control, .visual-control.midi_input_control, .visual-control.midi_output_control { overflow: visible; border: 0; background: transparent; }
+.port { display: grid; width: 66%; height: 66%; place-items: center; border: 3px solid #ddd; border-radius: 50%; background: #323b39; box-shadow: 0 2px 5px #0008; }
+.port i { width: 55%; height: 55%; border-radius: 50%; background: var(--accent-color); box-shadow: 0 0 8px var(--accent-color); }
+.input-port i, .output-port i, .midi-port i { background: var(--accent-color); }
+.control-layer { pointer-events: none; }

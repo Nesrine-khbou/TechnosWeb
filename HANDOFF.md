@@ -1,6 +1,6 @@
 # HANDOFF — état du projet
 
-> À lire en début de session : « Lis HANDOFF.md et CLAUDE.md ». Dernière mise à jour : 2026-11-30 (rendu 3D Pro54 corrigé et vérifié).
+> À lire en début de session : « Lis HANDOFF.md et CLAUDE.md ». Dernière mise à jour : 2026-12-01 (page Studio commitée et poussée ; prochaine étape : son et chaîne d'effets dans le studio).
 
 ## Lancer le projet
 
@@ -59,6 +59,16 @@ cd frontend-starter && npm start   # http://localhost:4200/catalogue
 | Interface plus professionnelle : icônes SVG (fini les émojis), en-tête « Guitar Practice Cloud » corrigé, filtre Effets/Instruments, badges, interrupteurs, bibliothèque harmonisée (terre cuite) | ✅ fait (captures desktop + mobile) |
 | Idées suivantes : choisir la note jouée au toucher, enchaîner plusieurs effets, enregistrer le résultat | ⬜ |
 
+### Sujet libre — Page Studio `/studio` (Olesea, 2026-11-17, commitée et poussée le 2026-12-01)
+| Élément | État |
+|---|---|
+| Lien « Studio » dans la barre latérale, page séparée du catalogue | ✅ fait |
+| Étagère « Matériel » (recherche, filtre) → glisser-déposer ou « + » vers la table | ✅ testé |
+| Table en bois : déplacer, grille magnétique, taille, rotation, premier plan, retirer, vider, clavier | ✅ testé |
+| Disposition sauvegardée dans le navigateur (`localStorage`) | ✅ testé (rechargement) |
+| Tests : 34 Vitest OK (6 pour `studio-layout`) | ✅ fait |
+| Idées suivantes : faire jouer les objets de la table (son au toucher comme dans le catalogue), relier des câbles (sortie → entrée) pour chaîner les effets, sauvegarder plusieurs tables | ⬜ |
+
 ### TP1 — Authentification et profil
 | Élément | État |
 |---|---|
@@ -86,6 +96,7 @@ cd frontend-starter && npm start   # http://localhost:4200/catalogue
 ## Fichiers clés modifiés
 
 - `frontend-starter/src/styles.css` : thème sombre complet (variables de couleur, coquille `.shell`/`.sidebar`, `.page-header`, formulaires, boutons, badges) ; `components/app/` : barre latérale.
+- `frontend-starter/src/app/components/studio-page/` : page Studio (étagère + table) ; `components/wam-pad/` : dessin 2D d'un objet réutilisable ; `shared/services/studio-layout.service.ts` + `shared/utils/studio-layout.ts` : disposition de la table.
 - `frontend-starter/src/app/components/icon/` : icônes SVG (`<app-icon name="play" />`) ; `src/styles.css` : boutons, select, interrupteurs, badges partagés.
 - `frontend-starter/src/app/components/catalogue-page/` : recherche et prévisualisations 2D/3D du catalogue.
 - `frontend-starter/src/app/components/wam-studio/` : studio sonore (plugin, piste, réglages) ; `components/midi-keyboard/` : clavier piano.

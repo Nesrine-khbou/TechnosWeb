@@ -15,6 +15,11 @@ export const routes: Routes = [
       import('./components/catalogue-page/catalogue-page').then((module) => module.CataloguePageComponent),
   },
   {
+    path: 'studio',
+    loadComponent: () =>
+      import('./components/studio-page/studio-page').then((module) => module.StudioPageComponent),
+  },
+  {
     path: 'tracks',
     canActivate: [authGuard],
     loadComponent: () =>
