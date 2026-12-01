@@ -1,4 +1,4 @@
-import { Component, computed, DestroyRef, effect, ElementRef, inject, input, signal, untracked, viewChild } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { WamPreset } from '../../shared/models/wam-catalogue.model';
 import { ParameterState, WamInstance } from '../../shared/models/wam-plugin.model';
@@ -8,6 +8,8 @@ import { TrackService } from '../../shared/services/track.service';
 import { WamAudioService } from '../../shared/services/wam-audio.service';
 import { WamSessionService } from '../../shared/services/wam-session.service';
 import { noteOffBytes, noteOnBytes } from '../../shared/utils/midi';
+import { AudioPlayerComponent } from '../audio-player/audio-player';
+import { AudioVisualizerComponent } from '../audio-visualizer/audio-visualizer';
 import {
   formatParameter,
   parameterLabel,
@@ -37,13 +39,11 @@ const PREVIEW_REPEAT_MS = 450;
  * piste de la bibliothèque (effet) ou des notes du clavier (instrument), et
  * relie les boutons de l'objet aux réglages du plugin.
  *
- * Graphe audio d'un effet :
- *   lecteur ─┬─> plugin ─> wet ─┐
- *            └────────────> dry ─┴─> volume ─> haut-parleurs
+ * La sortie passe par un analyseur avant les haut-parleurs pour afficher sa forme d'onde.
  */
 @Component({
   selector: 'app-wam-studio',
-  imports: [RouterLink, MidiKeyboardComponent, IconComponent],
+  imports: [RouterLink, MidiKeyboardComponent, IconComponent, AudioVisualizerComponent, AudioPlayerComponent],
   templateUrl: './wam-studio.html',
   styleUrl: './wam-studio.css',
 })
@@ -55,13 +55,14 @@ export class WamStudioComponent {
   readonly auth = inject(AuthService);
 
   readonly preset = input.required<WamPreset>();
-  private readonly player = viewChild<ElementRef<HTMLAudioElement>>('player');
+  private readonly player = viewChild<AudioPlayerComponent>('player');
 
   readonly status = signal<StudioStatus>('idle');
   readonly error = signal('');
   readonly parameters = this.session.parameters.asReadonly();
   readonly volume = signal(0.8);
   readonly effectEnabled = signal(true);
+  readonly analyser = signal<AnalyserNode | null>(null);
 
   readonly tracks = signal<Track[]>([]);
   readonly tracksTotal = signal(0);
@@ -85,6 +86,7 @@ export class WamStudioComponent {
   private instance?: WamInstance;
   private context?: AudioContext;
   private output?: GainNode;
+  private analyserNode?: AnalyserNode;
   private wet?: GainNode;
   private dry?: GainNode;
   private connectedPlayer?: HTMLAudioElement;
@@ -104,7 +106,7 @@ export class WamStudioComponent {
 
     // Le lecteur n'existe dans la page qu'une fois le plugin prêt : on le branche dès qu'il apparaît.
     effect(() => {
-      const player = this.player()?.nativeElement;
+      const player = this.player()?.audioElement;
       if (player && this.status() === 'ready') untracked(() => this.connectPlayer(player));
     });
 
@@ -189,7 +191,10 @@ export class WamStudioComponent {
       this.instance = instance;
       this.context = context;
       this.output = new GainNode(context, { gain: this.volume() });
-      this.output.connect(context.destination);
+      this.analyserNode = new AnalyserNode(context, { fftSize: 2048 });
+      this.output.connect(this.analyserNode);
+      this.analyserNode.connect(context.destination);
+      this.analyser.set(this.analyserNode);
       this.wet = new GainNode(context, { gain: this.effectEnabled() ? 1 : 0 });
       this.wet.connect(this.output);
       instance.audioNode.connect(this.wet);
@@ -216,11 +221,14 @@ export class WamStudioComponent {
     this.dry?.disconnect();
     this.wet?.disconnect();
     this.output?.disconnect();
+    this.analyserNode?.disconnect();
     if (this.instance) {
       this.instance.audioNode.disconnect();
       this.instance.audioNode.destroy?.();
     }
     this.instance = this.output = this.wet = this.dry = undefined;
+    this.analyserNode = undefined;
+    this.analyser.set(null);
     this.connectedPlayer = this.playerSource = undefined;
     this.revokeTrackUrl();
 

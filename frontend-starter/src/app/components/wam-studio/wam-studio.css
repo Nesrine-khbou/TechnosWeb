@@ -19,6 +19,8 @@
 .panel h4 { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-soft); }
 .panel h4 app-icon { color: var(--accent-text); font-size: 1rem; }
 .panel-title { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.visualizer-panel { gap: 0.7rem; }
+.visualizer-panel app-audio-visualizer { width: min(94%, 920px); margin-inline: auto; }
 .panel p { margin: 0; }
 
 .parameter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 1rem 1.5rem; }
@@ -28,9 +30,10 @@
 .slider-label output { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 label.toggle { font-size: 0.86rem; }
 
-audio { width: 100%; height: 42px; border-radius: 999px; }
-audio.hidden { display: none; }
-
 .muted { color: var(--muted); }
 .small { font-size: 0.8rem; }
 .error { color: var(--danger); }
+
+@media (max-width: 640px) {
+  .visualizer-panel app-audio-visualizer { width: 100%; }
+}

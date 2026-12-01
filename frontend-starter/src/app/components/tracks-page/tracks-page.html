@@ -59,15 +59,14 @@
       @if (currentTrack(); as current) {
         <div class="player" aria-live="polite">
           <p class="now-playing"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> En cours : <b>{{ current.title }}</b></p>
-          <audio
+          <app-audio-player
             #player
             [src]="audioUrl()"
-            controls
-            autoplay
-            (loadedmetadata)="onAudioLoaded()"
+            [autoplay]="true"
+            [playbackRate]="speed()"
+            (loaded)="onAudioLoaded()"
             (ended)="onEnded()"
-            (error)="onAudioError()"
-          ></audio>
+          />
           <div class="controls">
             <div class="nav-buttons">
               <button type="button" class="btn-secondary btn-sm" (click)="previous()" [disabled]="!hasPrevious()" aria-label="Piste précédente"><app-icon name="skip-back" /> Précédente</button>

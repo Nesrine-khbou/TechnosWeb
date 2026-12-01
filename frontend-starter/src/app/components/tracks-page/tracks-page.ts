@@ -7,17 +7,18 @@ import { Track } from '../../shared/models/track.model';
 import { TrackService } from '../../shared/services/track.service';
 import { extractApiErrorMessage } from '../../shared/utils/auth-error';
 import { formatLabel, formatSize, validateAudioFile } from '../../shared/utils/audio-file';
+import { AudioPlayerComponent } from '../audio-player/audio-player';
 import { IconComponent } from '../icon/icon';
 
 @Component({
-  imports: [ReactiveFormsModule, DatePipe, IconComponent],
+  imports: [ReactiveFormsModule, DatePipe, IconComponent, AudioPlayerComponent],
   templateUrl: './tracks-page.html',
   styleUrl: './tracks-page.css',
 })
 export class TracksPageComponent {
   private readonly service = inject(TrackService);
   private readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
-  private readonly player = viewChild<ElementRef<HTMLAudioElement>>('player');
+  private readonly player = viewChild<AudioPlayerComponent>('player');
   private loadSubscription?: Subscription;
   private playSubscription?: Subscription;
   // Piste à lancer quand la page suivante/précédente aura fini de charger.
@@ -226,18 +227,14 @@ export class TracksPageComponent {
 
   setSpeed(speed: number): void {
     this.speed.set(speed);
-    const audio = this.player()?.nativeElement;
+    const audio = this.player()?.audioElement;
     if (audio) audio.playbackRate = speed;
   }
 
   /** Changer de `src` remet la vitesse à 1 : on réapplique la vitesse choisie. */
   onAudioLoaded(): void {
-    const audio = this.player()?.nativeElement;
+    const audio = this.player()?.audioElement;
     if (audio) audio.playbackRate = this.speed();
-  }
-
-  onAudioError(): void {
-    this.audioError.set('Le navigateur ne parvient pas à lire ce fichier audio.');
   }
 
   private playPending(): void {

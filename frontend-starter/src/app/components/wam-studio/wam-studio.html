@@ -46,6 +46,16 @@
     }
     @case ('ready') {
       <div class="studio-body">
+        @if (analyser(); as analyser) {
+          <div class="panel visualizer-panel">
+            <div class="panel-title">
+              <h4>Signal de sortie</h4>
+              <span class="muted small">Forme d’onde</span>
+            </div>
+            <app-audio-visualizer [analyser]="analyser" />
+          </div>
+        }
+
         @if (kind() === 'effect') {
           <div class="panel">
             <h4><app-icon name="music" /> Source</h4>
@@ -76,7 +86,7 @@
               <p class="muted" role="status">Téléchargement de la piste…</p>
             }
 
-            <audio #player controls loop [autoplay]="autoPlay()" [src]="trackUrl() || null" [class.hidden]="!trackUrl()"></audio>
+            <app-audio-player #player [src]="trackUrl()" [autoplay]="autoPlay()" [loop]="true" [showVolume]="false" />
 
             <label class="toggle">
               <input type="checkbox" [checked]="effectEnabled()" (change)="onEffectToggle($event)" />

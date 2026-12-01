@@ -1,6 +1,6 @@
 # HANDOFF — état du projet
 
-> À lire en début de session : « Lis HANDOFF.md et CLAUDE.md ». Dernière mise à jour : 2026-12-01 (page Studio commitée et poussée ; prochaine étape : son et chaîne d'effets dans le studio).
+> À lire en début de session : « Lis HANDOFF.md et CLAUDE.md ». Dernière mise à jour : 2026-12-01 (échelle moins sensible, visualiseur resserré et lecteur personnalisé ; build/tests OK).
 
 ## Lancer le projet
 
@@ -52,6 +52,8 @@ cd frontend-starter && npm start   # http://localhost:4200/catalogue
 | « Activer le son » : chargement du vrai plugin WAM (`wam_url`) au clic (reste possible) | ✅ fait |
 | Effets : piste de la bibliothèque → plugin → haut-parleurs, effet on/off | ✅ testé (Big Muff, KVerb) |
 | Instruments : clavier piano à l'écran + clavier d'ordinateur, octaves | ✅ testé (Synth 101, Marimba) |
+| Visualisation temps réel, échelle moins sensible et largeur réduite | ✅ build/tests OK ; Chrome Pro54 : signal ~67 px sur 140 px, largeur ~468 px |
+| Lecteur audio personnalisé dans le studio sonore et la bibliothèque | ✅ build/tests OK ; lecture/pause, progression, temps, volume et sourdine |
 | Curseurs reliés aux boutons de l'objet, volume, valeurs par défaut | ✅ fait |
 | Plugin indisponible (Clarinet 404) : message d'erreur + Réessayer | ✅ fait |
 | Tests : 28 Vitest OK, build OK, `tsc` OK | ✅ fait |
@@ -100,6 +102,8 @@ cd frontend-starter && npm start   # http://localhost:4200/catalogue
 - `frontend-starter/src/app/components/icon/` : icônes SVG (`<app-icon name="play" />`) ; `src/styles.css` : boutons, select, interrupteurs, badges partagés.
 - `frontend-starter/src/app/components/catalogue-page/` : recherche et prévisualisations 2D/3D du catalogue.
 - `frontend-starter/src/app/components/wam-studio/` : studio sonore (plugin, piste, réglages) ; `components/midi-keyboard/` : clavier piano.
+- `frontend-starter/src/app/components/audio-visualizer/` : forme d'onde Canvas temps réel, branchée sur l'AnalyserNode en sortie du studio sonore.
+- `frontend-starter/src/app/components/audio-player/` : lecteur audio personnalisé réutilisé dans le studio sonore et la bibliothèque.
 - `frontend-starter/src/app/shared/services/wam-session.service.ts` : réglages du plugin actif + état « bouton touché » (`held`), partagés entre studio, 2D et 3D (fourni par la page catalogue) ; `shared/directives/wam-control.directive.ts` : boutons 2D touchables ; `wam-scene-renderer.ts` : boutons 3D touchables (`WamSceneInteraction`).
 - `frontend-starter/src/app/shared/services/wam-audio.service.ts` : AudioContext + chargement des plugins ; `shared/models/wam-plugin.model.ts` ; `shared/utils/midi.ts` et `wam-plugin.ts` (testés).
 - `frontend-starter/src/app/shared/models/wam-catalogue.model.ts` et `shared/services/wam-catalogue.service.ts` : validation et chargement via `/api/catalogue`.

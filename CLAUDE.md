@@ -29,6 +29,15 @@ Les règles de code sont dans `frontend-starter/CLAUDE.md` (→ `AGENTS.md`, `be
 - Avant le commit : `git fetch` (rien de nouveau chez Nesrine), aucun secret dans le diff, espace manquante corrigée dans `icon.ts` (`desk:`), build + tests relancés.
 - Travail interrompu à la demande de l'étudiante (aucun fichier créé) : **son et chaîne d'effets dans le studio** — idée retenue : signal de gauche à droite sur la table (piste de la bibliothèque et/ou instruments → effets triés par position x → sortie), câbles dessinés, interrupteur on/off par effet, panneau « Inspecteur » avec les réglages de l'objet sélectionné.
 
+**Visualisation sonore dans le studio sonore**
+- Ajout d'une forme d'onde temps réel, sobre et assortie au thème sombre/violet, dans le panneau du studio sonore quand un plugin est actif.
+- Le signal est mesuré à la sortie commune du graphe audio (instruments et effets, son direct et traité) via `AnalyserNode` ; l'animation Canvas tourne hors de la détection Angular et est arrêtée à la destruction du composant.
+- Amélioration de lisibilité : zone plus haute, échelle adaptative pour les signaux faibles, remplissage translucide et repères de grille subtils.
+- Vérifications après amélioration : `npm run build` OK, 36 tests Vitest utils OK ; dans Chrome, la forme d'onde du Pro54 varie sur environ 115 px d'une zone de 140 px quand Do3 est tenue.
+- Retour utilisateur : réduire la sensibilité de l'échelle, resserrer légèrement sa largeur et harmoniser le lecteur. Gain visuel plafonné à ×3, cible d'amplitude 0,45, seuil de silence relevé ; largeur du visualiseur ramenée à 94 % (plein écran mobile).
+- Remplacement des contrôles audio natifs par `components/audio-player/` (lecture/pause, progression, horodatage, volume et sourdine), réutilisé dans le studio sonore et la bibliothèque.
+- Vérifications finales : build OK, 36 tests Vitest utils OK ; Chrome avec Pro54 Do3 tenu : signal sur ~67 px d'une zone de 140 px, largeur du visualiseur ~468 px (94 %).
+
 ### 2026-11-17
 
 **Objets du catalogue touchables (2D et 3D) qui produisent le son**
