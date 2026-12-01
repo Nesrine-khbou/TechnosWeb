@@ -27,7 +27,7 @@ test("catalogue public récupéré par le backend", async () => {
     fetchImpl: async (url) => {
       assert.equal(
         url,
-        "https://raw.githubusercontent.com/Jempasam/3d_wam_editor/main/src/examples.json",
+        "https://raw.githubusercontent.com/Nesrine-khbou/3d_wam_editor/main/src/examples.json",
       );
       return new Response(JSON.stringify(catalogue), {
         headers: { "content-type": "application/json" },

@@ -1,6 +1,6 @@
 # HANDOFF — état du projet
 
-> À lire en début de session : « Lis HANDOFF.md et CLAUDE.md ». Dernière mise à jour : 2026-11-17 (refonte complète « studio sombre »).
+> À lire en début de session : « Lis HANDOFF.md et CLAUDE.md ». Dernière mise à jour : 2026-11-30 (rendu 3D Pro54 corrigé et vérifié).
 
 ## Lancer le projet
 
@@ -14,7 +14,8 @@ cd backend && npm start
 cd frontend-starter && npm start   # http://localhost:4200/catalogue
 ```
 
-- Le catalogue WAM est public. Angular appelle `GET /api/catalogue` et le backend récupère le JSON depuis `Jempasam/3d_wam_editor` ; le navigateur ne contacte plus GitHub directement.
+- Le catalogue WAM est public. Angular appelle `GET /api/catalogue` et le backend récupère le JSON depuis `Nesrine-khbou/3d_wam_editor` ; le navigateur ne contacte plus GitHub directement.
+- Pro54 est en première position : le fork ne l’inclut pas encore dans `src/examples.json`, son descripteur et sa scène issus de `src/examples/pro54.ts` sont intégrés dans `frontend-starter/src/app/shared/data/pro54-preset.ts`.
 - Le serveur Angular transmet `/api` au backend local via `frontend-starter/proxy.conf.json`.
 - `backend/.env` contient une URI privée. Ne jamais la copier ailleurs.
 - Si une requête `/api` retourne `ECONNREFUSED`, vérifier que le backend est lancé.
@@ -33,13 +34,15 @@ cd frontend-starter && npm start   # http://localhost:4200/catalogue
 ### Catalogue WAM — interface actuelle
 | Élément | État |
 |---|---|
-| Chargement via `GET /api/catalogue` et validation du JSON (42 préréglages) | ✅ fait |
+| Chargement via `GET /api/catalogue` depuis le fork Nesrine, validation du JSON et Pro54 ajouté en tête | ✅ fait (42 objets) |
+| Rendu de la scène Pro54 (578 nœuds : primitives, matériaux, textes, commandes et extension clavier) en 3D | ✅ formes arrondies, matériaux PBR, typographie adaptée et caméra recadrée ; scène complète vérifiée visuellement |
+| Classification Pro54 comme instrument malgré la présence des prises MIDI et audio | ✅ fait |
 | Recherche et sélection des objets musicaux, thème ardoise/ivoire/terre cuite | ✅ fait |
 | Prévisualisation 2D SVG : forme, couleurs, face, modificateur, contour et contrôles | ✅ fait |
 | Prévisualisation 3D Babylon.js : pad, textures, caméra, éclairage et contrôles alignés | ✅ fait |
 | Prise en charge des types de contrôles demandés (audio et MIDI inclus) | ✅ fait |
 | Nettoyage de la scène précédente et affichage des erreurs de chargement/rendu | ✅ fait |
-| Tests : `npm run build` (OK), `npx vitest run src/app/shared/utils/` (14 OK), `npm test` dans `backend/` (4 OK) | ✅ fait |
+| Après correction : `npm run build` et Vitest utils (30 tests) | ✅ OK ; aperçu 3D contrôlé sur l’instance locale au port 4301. Tests API antérieurs : 4 OK (backend inchangé ici). |
 
 ### Sujet libre — Studio sonore (Olesea, 2026-10-19 → 2026-11-17, non commité)
 | Élément | État |
@@ -89,9 +92,11 @@ cd frontend-starter && npm start   # http://localhost:4200/catalogue
 - `frontend-starter/src/app/shared/services/wam-session.service.ts` : réglages du plugin actif + état « bouton touché » (`held`), partagés entre studio, 2D et 3D (fourni par la page catalogue) ; `shared/directives/wam-control.directive.ts` : boutons 2D touchables ; `wam-scene-renderer.ts` : boutons 3D touchables (`WamSceneInteraction`).
 - `frontend-starter/src/app/shared/services/wam-audio.service.ts` : AudioContext + chargement des plugins ; `shared/models/wam-plugin.model.ts` ; `shared/utils/midi.ts` et `wam-plugin.ts` (testés).
 - `frontend-starter/src/app/shared/models/wam-catalogue.model.ts` et `shared/services/wam-catalogue.service.ts` : validation et chargement via `/api/catalogue`.
-- `backend/src/app.js` : proxy serveur vers la source GitHub, délai maximal et erreurs HTTP explicites.
+- `frontend-starter/src/app/shared/data/pro54-preset.ts` : descripteur Pro54 exporté du fork (scène détaillée, premier élément du catalogue).
+- `frontend-starter/src/app/shared/models/wam-gui-scene.model.ts` : types du graphe de scène Pro54.
+- `backend/src/app.js` : proxy serveur vers `Nesrine-khbou/3d_wam_editor`, délai maximal et erreurs HTTP explicites.
 - `API_CONTRACT.md` : documentation de `GET /catalogue` et des erreurs `502`.
-- `frontend-starter/src/app/shared/services/wam-scene-renderer.ts` : scène Babylon.js, contrôles 3D et libération des ressources.
+- `frontend-starter/src/app/shared/services/wam-scene-renderer.ts` : scène Babylon.js, géométries arrondies, matériaux PBR, textes de scène et contrôles 3D ; rendu Pro54 vérifié.
 - `frontend-starter/src/app/routes.ts` : route publique `/catalogue` (accueil), route `/tracks` protégée par `authGuard`.
 - `frontend-starter/src/app/components/tracks-page/` : bibliothèque, upload, lecteur et suppression (lien « Bibliothèque » dans le menu).
 - `frontend-starter/src/app/shared/services/track.service.ts` : ancien service audio (`list`, `upload`, `audio`, `remove`), toujours inutilisé par la page principale.
@@ -103,4 +108,5 @@ cd frontend-starter && npm start   # http://localhost:4200/catalogue
 
 - Mot de passe oublié / changement de mot de passe : abandonné (backend à modifier).
 - TP1/TP2 commités (`7354615`), catalogue WAM du binôme commité (`7962309`), les deux sont intégrés sur `main`.
+- Le fork Nesrine est maintenant la source de `GET /api/catalogue`. Pro54 reste une donnée locale tant que le fork ne publie pas son export dans `examples.json`.
 - Bibliothèque TP2 remise et **gardée** (2026-10-19, décision de l'étudiante, commitée) : route `/tracks` (connexion requise) + lien « Bibliothèque » dans le menu, à côté du Catalogue. Prévenir Nesrine. À garder : le TP3 en a besoin (suppression, progression de l'upload, tests de `TrackService`). Vérifié dans les sujets : la bibliothèque est demandée (TP1 l.29, tout le TP2, TP3 « sans casser les TP1 et TP2 ») ; le catalogue WAM n'apparaît dans aucun sujet (TP1 à TP3).

@@ -12,6 +12,17 @@ Les règles de code sont dans `frontend-starter/CLAUDE.md` (→ `AGENTS.md`, `be
 
 ## Historique des sessions
 
+### 2026-11-30
+
+**Catalogue basé sur le fork Nesrine et ajout de Pro54**
+- La source distante du catalogue est passée de `Jempasam/3d_wam_editor` à `Nesrine-khbou/3d_wam_editor` ; l’endpoint public reste `GET /api/catalogue`.
+- Le JSON du fork ne contient pas encore Pro54 : son export `Pro54Example` (`src/examples/pro54.ts`) est intégré comme descripteur statique local et inséré en première position.
+- Le descripteur conserve la scène (matériaux, graphe de nœuds, coordonnées et extension clavier) ; Pro54 reste le premier élément et est classé comme instrument grâce à son entrée MIDI.
+- `midi_input_control` est prioritaire sur `input_control` pour classer les instruments hybrides comme Pro54.
+- Retour de l’étudiante : la représentation 3D n’était pas correcte. Correction du renderer : vraies formes arrondies, matériaux PBR (métal, rugosité, alpha et faces), textures de texte adaptées aux dimensions, affichage 7 segments et caméra moins plongeante avec cadrage élargi.
+- Vérification visuelle sur l’instance locale : l’instrument complet tient dans le cadre ; on distingue le châssis arrondi, les panneaux, les commandes et le clavier. Pro54 reste premier dans la liste.
+- Vérifications après correction : `npm run build` OK, `npx vitest run src/app/shared/utils/` OK (30 tests). Une instance déjà présente occupait le port 4200 ; l’aperçu final a été validé sur le port 4301.
+
 ### 2026-11-17
 
 **Objets du catalogue touchables (2D et 3D) qui produisent le son**

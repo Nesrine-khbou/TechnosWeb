@@ -4,8 +4,8 @@ import { WamParameterInfo, WamPluginKind } from '../models/wam-plugin.model';
 /** Une prise INPUT = effet (reçoit du son) ; une prise MIDI IN = instrument (reçoit des notes). */
 export function pluginKind(descriptor: WamDescriptor): WamPluginKind {
   const controls = descriptor.controls.map((control) => control.control);
-  if (controls.includes('input_control')) return 'effect';
   if (controls.includes('midi_input_control')) return 'instrument';
+  if (controls.includes('input_control')) return 'effect';
   return 'other';
 }
 

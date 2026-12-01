@@ -159,7 +159,7 @@ export function createApp({ fetchImpl = fetch } = {}) {
   app.get("/api/catalogue", async (_req, res) => {
     try {
       const response = await fetchImpl(
-        "https://raw.githubusercontent.com/Jempasam/3d_wam_editor/main/src/examples.json",
+        "https://raw.githubusercontent.com/Nesrine-khbou/3d_wam_editor/main/src/examples.json",
         { signal: AbortSignal.timeout(10000) },
       );
 

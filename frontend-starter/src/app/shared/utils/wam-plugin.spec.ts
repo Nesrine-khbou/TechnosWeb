@@ -28,6 +28,9 @@ describe('wam-plugin', () => {
   it('reconnaît un effet, un instrument ou un autre objet d’après ses prises', () => {
     expect(pluginKind(descriptor([{ control: 'input_control' }, { control: 'output_control' }]))).toBe('effect');
     expect(pluginKind(descriptor([{ control: 'midi_input_control' }, { control: 'output_control' }]))).toBe('instrument');
+    expect(
+      pluginKind(descriptor([{ control: 'midi_input_control' }, { control: 'input_control' }])),
+    ).toBe('instrument');
     expect(pluginKind(descriptor([{ control: 'midi_output_control' }]))).toBe('other');
   });
 

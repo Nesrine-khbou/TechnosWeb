@@ -3,18 +3,21 @@ import { Engine } from '@babylonjs/core/Engines/engine';
 import { DirectionalLight } from '@babylonjs/core/Lights/directionalLight';
 import { HemisphericLight } from '@babylonjs/core/Lights/hemisphericLight';
 import { Color3, Color4 } from '@babylonjs/core/Maths/math.color';
-import { Vector3 } from '@babylonjs/core/Maths/math.vector';
+import { Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector';
+import { PBRMaterial } from '@babylonjs/core/Materials/PBR/pbrMaterial';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { DynamicTexture } from '@babylonjs/core/Materials/Textures/dynamicTexture';
 import { Texture } from '@babylonjs/core/Materials/Textures/texture';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { MeshBuilder } from '@babylonjs/core/Meshes/meshBuilder';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
+import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData';
 import { PointerEventTypes } from '@babylonjs/core/Events/pointerEvents';
 // Active scene.pick() (désigner un bouton 3D sous la souris) : import à effet de bord exigé par Babylon.
 import '@babylonjs/core/Culling/ray';
 import { Scene } from '@babylonjs/core/scene';
 import { WamControl, WamDescriptor } from '../models/wam-catalogue.model';
+import type { SceneNode, WamGuiSceneDocument } from '../models/wam-gui-scene.model';
 import { dragNormalized, knobAngle } from '../utils/wam-plugin';
 
 /**
@@ -48,12 +51,16 @@ const B = {
   DynamicTexture,
   Engine,
   HemisphericLight,
+  Mesh,
   MeshBuilder,
+  PBRMaterial,
+  Quaternion,
   Scene,
   StandardMaterial,
   Texture,
   TransformNode,
   Vector3,
+  VertexData,
 };
 
 type Babylon = typeof B;
@@ -223,6 +230,154 @@ function drawPadTexture(descriptor: WamDescriptor, scene: Scene): DynamicTexture
   return texture;
 }
 
+function roundedBox(B: Babylon, scene: Scene, node: SceneNode): Mesh {
+  const parameters = node.geometry?.parameters ?? {};
+  const width = parameters['width'] ?? 1;
+  const height = parameters['height'] ?? 1;
+  const depth = parameters['depth'] ?? 1;
+  const half = new B.Vector3(width / 2, height / 2, depth / 2);
+  const radius = Math.max(
+    0,
+    Math.min(parameters['radius'] ?? 0.1, half.x, half.y, half.z),
+  );
+  const segments = Math.max(1, Math.min(16, Math.floor(parameters['segments'] ?? 4)));
+  const inner = half.subtract(new B.Vector3(radius, radius, radius));
+  const positions: number[] = [];
+  const indices: number[] = [];
+  const uvs: number[] = [];
+  const faces = [
+    { origin: new B.Vector3(-half.x, -half.y, half.z), u: new B.Vector3(width, 0, 0), v: new B.Vector3(0, height, 0), normal: new B.Vector3(0, 0, 1) },
+    { origin: new B.Vector3(half.x, -half.y, -half.z), u: new B.Vector3(-width, 0, 0), v: new B.Vector3(0, height, 0), normal: new B.Vector3(0, 0, -1) },
+    { origin: new B.Vector3(-half.x, -half.y, -half.z), u: new B.Vector3(0, 0, depth), v: new B.Vector3(0, height, 0), normal: new B.Vector3(-1, 0, 0) },
+    { origin: new B.Vector3(half.x, -half.y, half.z), u: new B.Vector3(0, 0, -depth), v: new B.Vector3(0, height, 0), normal: new B.Vector3(1, 0, 0) },
+    { origin: new B.Vector3(-half.x, half.y, half.z), u: new B.Vector3(width, 0, 0), v: new B.Vector3(0, 0, -depth), normal: new B.Vector3(0, 1, 0) },
+    { origin: new B.Vector3(-half.x, -half.y, -half.z), u: new B.Vector3(width, 0, 0), v: new B.Vector3(0, 0, depth), normal: new B.Vector3(0, -1, 0) },
+  ];
+
+  for (const face of faces) {
+    const base = positions.length / 3;
+    for (let y = 0; y <= segments; y += 1) {
+      for (let x = 0; x <= segments; x += 1) {
+        const point = face.origin
+          .add(face.u.scale(x / segments))
+          .add(face.v.scale(y / segments));
+        const nearest = new B.Vector3(
+          Math.min(inner.x, Math.max(-inner.x, point.x)),
+          Math.min(inner.y, Math.max(-inner.y, point.y)),
+          Math.min(inner.z, Math.max(-inner.z, point.z)),
+        );
+        const offset = point.subtract(nearest);
+        const normal = offset.lengthSquared() === 0 ? face.normal : offset.normalize();
+        const rounded = nearest.add(normal.scale(radius));
+        positions.push(rounded.x, rounded.y, rounded.z);
+        uvs.push(x / segments, y / segments);
+      }
+    }
+    for (let y = 0; y < segments; y += 1) {
+      for (let x = 0; x < segments; x += 1) {
+        const topLeft = base + y * (segments + 1) + x;
+        const topRight = topLeft + 1;
+        const bottomLeft = topLeft + segments + 1;
+        const bottomRight = bottomLeft + 1;
+        indices.push(topLeft, topRight, bottomLeft, topRight, bottomRight, bottomLeft);
+      }
+    }
+  }
+
+  const mesh = new B.Mesh(node.name, scene);
+  const vertexData = new B.VertexData();
+  vertexData.positions = positions;
+  vertexData.indices = indices;
+  vertexData.uvs = uvs;
+  const normals: number[] = [];
+  B.VertexData.ComputeNormals(positions, indices, normals);
+  vertexData.normals = normals;
+  vertexData.applyToMesh(mesh);
+  return mesh;
+}
+
+function sceneTextTextureSize(node: SceneNode): { width: number; height: number } {
+  const [width, height] = node.size ?? [1, 0.3];
+  const aspectRatio = width / height;
+  if (aspectRatio >= 4) {
+    return { width: 1024, height: Math.max(32, Math.round(1024 / aspectRatio)) };
+  }
+  return { width: Math.max(64, Math.round(256 * aspectRatio)), height: 256 };
+}
+
+function drawSceneText(context: CanvasRenderingContext2D, node: SceneNode): void {
+  const [, nodeHeight] = node.size ?? [1, 0.3];
+  const { width, height } = sceneTextTextureSize(node);
+  context.clearRect(0, 0, width, height);
+
+  if (node.text_style === 'seven_segment') {
+    const digits: Record<string, string> = {
+      '0': 'abcdef',
+      '1': 'bc',
+      '2': 'abdeg',
+      '3': 'abcdg',
+      '4': 'bcfg',
+      '5': 'acdfg',
+      '6': 'acdefg',
+      '7': 'abc',
+      '8': 'abcdefg',
+      '9': 'abcdfg',
+    };
+    const visibleDigits = [...(node.text ?? '')].filter((character) => character in digits);
+    if (visibleDigits.length === 0) return;
+
+    const cellWidth = width / visibleDigits.length;
+    const digitWidth = cellWidth * 0.72;
+    const digitHeight = height * 0.84;
+    const offsetY = (height - digitHeight) / 2;
+    const thickness = Math.min(digitWidth * 0.14, digitHeight * 0.12);
+    const segments: Record<string, [number, number, number, number]> = {
+      a: [0.2, 0.04, 0.6, 0.12],
+      g: [0.2, 0.44, 0.6, 0.12],
+      d: [0.2, 0.84, 0.6, 0.12],
+      f: [0.08, 0.12, 0.14, 0.34],
+      b: [0.78, 0.12, 0.14, 0.34],
+      e: [0.08, 0.54, 0.14, 0.34],
+      c: [0.78, 0.54, 0.14, 0.34],
+    };
+    const color = node.text_color ?? '#ff1717';
+    context.save();
+    for (let index = 0; index < visibleDigits.length; index += 1) {
+      const x = index * cellWidth + (cellWidth - digitWidth) / 2;
+      const activeSegments = new Set(digits[visibleDigits[index]]);
+      for (const [segment, [left, top, segmentWidth, segmentHeight]] of Object.entries(segments)) {
+        context.fillStyle = activeSegments.has(segment) ? color : '#390909';
+        context.shadowColor = color;
+        context.shadowBlur = activeSegments.has(segment) ? Math.max(1, thickness * 0.8) : 0;
+        context.fillRect(
+          x + left * digitWidth,
+          offsetY + top * digitHeight,
+          Math.max(thickness, segmentWidth * digitWidth),
+          Math.max(thickness, segmentHeight * digitHeight),
+        );
+      }
+    }
+    context.restore();
+    return;
+  }
+
+  const fontPixels = Math.max(
+    1,
+    Math.round(
+      Math.min(
+        height * 0.86,
+        ((node.font_size ?? nodeHeight * 0.7) / nodeHeight) * height,
+      ),
+    ),
+  );
+  const fontFamily = (node.font_family ?? 'Arial').replace(/["\\]/g, '');
+  context.fillStyle = node.text_color ?? 'white';
+  context.font = `bold ${fontPixels}px "${fontFamily}", sans-serif`;
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.fillText(node.text ?? '', width / 2, height / 2, width * 0.96);
+}
+
 export class WamSceneRenderer {
   private engine?: Engine;
   private scene?: Scene;
@@ -252,19 +407,21 @@ export class WamSceneRenderer {
       const padWidth = 2.6 * size;
       const padDepth = padWidth / aspect;
       const padThickness = 0.14 * size;
-      const root = new B.TransformNode('wam-pad-root', scene);
+      const frameWidth = descriptor.scene
+        ? Math.max(0.5, descriptor.world_width ?? 1.6)
+        : Math.max(padWidth, padDepth);
 
       const camera = new B.ArcRotateCamera(
         'wam-camera',
-        -Math.PI / 2,
-        1.02,
-        Math.max(padWidth, padDepth) * 1.85,
-        new B.Vector3(0, 0, 0),
+        descriptor.scene ? Math.PI / 2 : -Math.PI / 2,
+        1.12,
+        frameWidth * (descriptor.scene ? 2.35 : 1.85),
+        new B.Vector3(0, descriptor.scene ? 0.38 : 0, 0),
         scene,
       );
       camera.attachControl(canvas, true);
-      camera.lowerRadiusLimit = Math.max(padWidth, padDepth) * 1.05;
-      camera.upperRadiusLimit = Math.max(padWidth, padDepth) * 3.5;
+      camera.lowerRadiusLimit = frameWidth * 1.05;
+      camera.upperRadiusLimit = frameWidth * 3.5;
 
       const ambient = new B.HemisphericLight('wam-ambient', new B.Vector3(0, 1, 0), scene);
       ambient.intensity = 0.95;
@@ -272,6 +429,16 @@ export class WamSceneRenderer {
       keyLight.position = new B.Vector3(2, 5, -4);
       keyLight.intensity = 0.6;
 
+      if (descriptor.scene) {
+        this.renderSceneGraph(B, scene, descriptor.scene, interaction);
+        if (interaction) this.setupSceneGraphInteraction(scene, descriptor.scene, interaction);
+        this.resizeHandler = () => engine.resize();
+        window.addEventListener('resize', this.resizeHandler);
+        engine.runRenderLoop(() => scene.render());
+        return;
+      }
+
+      const root = new B.TransformNode('wam-pad-root', scene);
       const padMaterial = new B.StandardMaterial('wam-pad-material', scene);
       padMaterial.diffuseColor = B.Color3.FromHexString(colorHex(descriptor.top_color, '#aaaaaa'));
       padMaterial.specularColor = new B.Color3(0.18, 0.18, 0.18);
@@ -374,6 +541,220 @@ export class WamSceneRenderer {
       this.dispose();
       throw error;
     }
+  }
+
+  private renderSceneGraph(
+    B: Babylon,
+    scene: Scene,
+    document: WamGuiSceneDocument,
+    interaction?: WamSceneInteraction,
+  ): void {
+    const root = new B.TransformNode('wam-scene-root', scene);
+    const runtimeNodes = new Map<string, TransformNode>();
+    const interactiveNodes = new Set(
+      document.nodes.filter((node) => node.kind === 'interactive').map((node) => node.id),
+    );
+    const materials = new Map<string, PBRMaterial>();
+
+    for (const descriptor of document.materials ?? []) {
+      const material = new B.PBRMaterial(`wam-scene-material-${descriptor.id}`, scene);
+      const color = descriptor.base_color ?? [0.7, 0.7, 0.7, 1];
+      material.albedoColor = new B.Color3(color[0], color[1], color[2]);
+      material.alpha = color[3];
+      const emissive = descriptor.emissive_color ?? [0, 0, 0];
+      material.emissiveColor = new B.Color3(emissive[0], emissive[1], emissive[2]);
+      material.metallic = descriptor.metallic ?? 0;
+      material.roughness = descriptor.roughness ?? 0.7;
+      material.backFaceCulling = !descriptor.double_sided;
+      if (descriptor.alpha_mode === 'blend') {
+        material.transparencyMode = B.PBRMaterial.PBRMATERIAL_ALPHABLEND;
+      } else if (descriptor.alpha_mode === 'mask') {
+        material.transparencyMode = B.PBRMaterial.PBRMATERIAL_ALPHATEST;
+        material.alphaCutOff = descriptor.alpha_cutoff ?? 0.5;
+      }
+      materials.set(descriptor.id, material);
+    }
+
+    for (const node of document.nodes) {
+      const transform = new B.TransformNode(`wam-scene-node-${node.id}`, scene);
+      transform.position.set(...node.transform.position);
+      transform.rotationQuaternion = B.Quaternion.RotationYawPitchRoll(
+        node.transform.rotation[1],
+        node.transform.rotation[0],
+        node.transform.rotation[2],
+      );
+      transform.scaling.set(...node.transform.scale);
+      transform.setPivotPoint(new B.Vector3(...node.pivot));
+      transform.setEnabled(node.visible);
+      runtimeNodes.set(node.id, transform);
+    }
+
+    for (const node of document.nodes) {
+      const transform = runtimeNodes.get(node.id);
+      if (!transform) continue;
+      transform.parent = node.parent ? runtimeNodes.get(node.parent) ?? root : root;
+
+      if (node.kind === 'primitive' && node.geometry) {
+        const parameters = node.geometry.parameters;
+        const mesh =
+          node.geometry.type === 'rounded'
+            ? roundedBox(B, scene, node)
+            : node.geometry.type === 'cylinder'
+              ? B.MeshBuilder.CreateCylinder(
+                  node.name,
+                  {
+                    diameter: parameters['diameter'] ?? parameters['width'] ?? 0.05,
+                    height: parameters['height'] ?? 0.02,
+                    tessellation: Math.max(3, Math.floor(parameters['tessellation'] ?? 32)),
+                  },
+                  scene,
+                )
+              : B.MeshBuilder.CreateBox(
+                  node.name,
+                  {
+                    width: parameters['width'] ?? 0.05,
+                    height: parameters['height'] ?? 0.05,
+                    depth: parameters['depth'] ?? 0.02,
+                  },
+                  scene,
+                );
+        mesh.parent = transform;
+        mesh.isPickable = true;
+        const materialId = node.material_refs?.[0]?.material_id;
+        if (materialId) mesh.material = materials.get(materialId) ?? null;
+        let parentId = node.parent;
+        while (parentId) {
+          if (interactiveNodes.has(parentId)) {
+            mesh.metadata = { sceneInteractiveNodeId: parentId };
+            break;
+          }
+          parentId = document.nodes.find((candidate) => candidate.id === parentId)?.parent ?? null;
+        }
+      } else if (node.kind === 'interactive' && node.interaction?.binding?.endpoint_type === 'parameter') {
+        const target = node.interaction.binding.endpoint_id;
+        const minimumPose = node.interaction.min_pose;
+        const maximumPose = node.interaction.max_pose;
+        const applyPose = (position: number) => {
+          if (node.interaction?.behavior === 'slider') {
+            const minimum = minimumPose?.position ?? [0, 0, 0];
+            const maximum = maximumPose?.position ?? [0, 0, 0];
+            transform.position.set(
+              minimum[0] + (maximum[0] - minimum[0]) * position,
+              minimum[1] + (maximum[1] - minimum[1]) * position,
+              minimum[2] + (maximum[2] - minimum[2]) * position,
+            );
+            return;
+          }
+          const minimum = minimumPose?.rotation ?? [0, 0, 0];
+          const maximum = maximumPose?.rotation ?? [0, 0, 0];
+          transform.rotationQuaternion = B.Quaternion.RotationYawPitchRoll(
+            minimum[1] + (maximum[1] - minimum[1]) * position,
+            minimum[0] + (maximum[0] - minimum[0]) * position,
+            minimum[2] + (maximum[2] - minimum[2]) * position,
+          );
+        };
+        const mapping = node.interaction.binding.mapping;
+        const defaultValue = mapping?.default;
+        if (mapping && defaultValue !== undefined && mapping.maximum !== mapping.minimum) {
+          applyPose((defaultValue - mapping.minimum) / (mapping.maximum - mapping.minimum));
+        }
+        this.animated.push({ target, apply: applyPose });
+      } else if (node.kind === 'visual' && node.visual_type === 'text') {
+        const dimensions = node.size ?? [0.1, 0.04];
+        const textureSize = sceneTextTextureSize(node);
+        const texture = new B.DynamicTexture(
+          `wam-scene-text-${node.id}`,
+          textureSize,
+          scene,
+          true,
+        );
+        texture.hasAlpha = true;
+        const context = texture.getContext() as CanvasRenderingContext2D;
+        drawSceneText(context, node);
+        texture.update();
+
+        const mesh = B.MeshBuilder.CreatePlane(node.name, {
+          width: dimensions[0],
+          height: dimensions[1],
+        }, scene);
+        mesh.parent = transform;
+        mesh.rotation.y = Math.PI;
+        mesh.isPickable = false;
+        const material = new B.StandardMaterial(`wam-scene-text-material-${node.id}`, scene);
+        material.diffuseTexture = texture;
+        material.opacityTexture = texture;
+        material.emissiveColor.set(1, 1, 1);
+        material.useAlphaFromDiffuseTexture = true;
+        material.backFaceCulling = false;
+        mesh.material = material;
+      }
+    }
+
+    if (interaction) {
+      scene.onBeforeRenderObservable.add(() => {
+        for (const part of this.animated) {
+          const position = interaction.position(part.target);
+          if (position !== null) part.apply(position);
+        }
+      });
+    }
+  }
+
+  private setupSceneGraphInteraction(
+    scene: Scene,
+    document: WamGuiSceneDocument,
+    interaction: WamSceneInteraction,
+  ): void {
+    let drag: { target: string; startY: number; start: number | null } | undefined;
+    const targetAtPointer = (): { node: SceneNode; target: string } | null => {
+      const picked = scene.pick(scene.pointerX, scene.pointerY)?.pickedMesh;
+      const nodeId = picked?.metadata?.sceneInteractiveNodeId;
+      if (typeof nodeId !== 'string') return null;
+      const node = document.nodes.find(
+        (candidate) => candidate.id === nodeId && candidate.kind === 'interactive',
+      );
+      const target = node?.interaction?.binding?.endpoint_id;
+      return node && target ? { node, target } : null;
+    };
+
+    scene.onPrePointerObservable.add((info) => {
+      const clientY = 'clientY' in info.event ? info.event.clientY : 0;
+      if (info.type === PointerEventTypes.POINTERDOWN) {
+        const selected = targetAtPointer();
+        if (!selected) return;
+        info.skipOnPointerObservable = true;
+        interaction.press();
+        const behavior = selected.node.interaction?.behavior;
+        const value = interaction.position(selected.target);
+        if (behavior === 'toggle' && value !== null) {
+          interaction.change(selected.target, value >= 0.5 ? 0 : 1);
+          drag = undefined;
+        } else {
+          drag = { target: selected.target, startY: clientY, start: value };
+        }
+        scene.defaultCursor = behavior === 'toggle' ? 'pointer' : 'ns-resize';
+      } else if (info.type === PointerEventTypes.POINTERMOVE) {
+        if (drag) {
+          info.skipOnPointerObservable = true;
+          if (drag.start === null) {
+            drag.start = interaction.position(drag.target);
+            drag.startY = clientY;
+          } else {
+            interaction.change(drag.target, dragNormalized(drag.start, drag.startY - clientY));
+          }
+        } else {
+          scene.defaultCursor = targetAtPointer() ? 'ns-resize' : 'default';
+        }
+      } else if (info.type === PointerEventTypes.POINTERUP && drag) {
+        drag = undefined;
+        info.skipOnPointerObservable = true;
+        scene.defaultCursor = 'default';
+        interaction.release();
+      } else if (info.type === PointerEventTypes.POINTERUP && scene.defaultCursor === 'pointer') {
+        scene.defaultCursor = 'default';
+        interaction.release();
+      }
+    });
   }
 
   dispose(): void {
