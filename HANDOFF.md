@@ -1,6 +1,6 @@
 # HANDOFF — état du projet
 
-> À lire en début de session : « Lis HANDOFF.md et CLAUDE.md ». Dernière mise à jour : 2026-12-15 (Studio : boutons réglables sur la table + correctif « plateau muet » dans Safari ; commité et poussé ; Safari OK après réouverture de l'app).
+> À lire en début de session : « Lis HANDOFF.md et CLAUDE.md ». Dernière mise à jour : 2026-12-15 (catalogue muet dans Safari : reprise du son à chaque geste dans toute l'appli ; confirmé dans Safari, commité et poussé).
 
 ## Lancer le projet
 
@@ -76,6 +76,7 @@ cd frontend-starter && npm start   # http://localhost:4200/catalogue
 | Écoute de l'enregistrement : la musique se met en pause et reprend après (et inversement), studio + catalogue | ✅ testé |
 | **Boutons des objets réglables sur la table** (comme le catalogue) : toucher un bouton = régler + faire sonner (allume le studio si besoin), attraper ailleurs = déplacer (2026-12-15, commité) | ✅ testé |
 | **Correctif plateau muet (Safari)** : 1re piste choisie d'office, piste lancée pendant le geste quand on touche un effet (même studio éteint), message si aucune piste (2026-12-15, commité) | ✅ Chrome, ✅ Safari (après réouverture de l'app) |
+| **Reprise du son à chaque geste (Safari)** : `WamAudioService` relance le contexte audio sur clic / touche / ▶ partout (catalogue compris) (2026-12-15, commité) | ✅ Chrome, ✅ Safari |
 | Idées suivantes : sauvegarder plusieurs tables, mémoriser les réglages des objets ; signaler à Nesrine le bug `[src]` de `audio-player` | ⬜ |
 
 ### TP1 — Authentification et profil

@@ -73,6 +73,11 @@ Les règles de code sont dans `frontend-starter/CLAUDE.md` (→ `AGENTS.md`, `be
 - Cause probable : `AudioContext` de Safari resté sur une ancienne sortie audio (changement d'écouteurs/haut-parleurs ou longue session).
 - **Résolu en rouvrant l'application** (confirmé par l'étudiante). Aucun changement de code. Si cela revient souvent : faire passer la sortie du studio par une balise `<audio>` (`MediaStreamAudioDestinationNode`), chemin qui marche déjà pour l'écoute de l'enregistrement.
 
+**Catalogue muet dans Safari (capture de l'étudiante : piste en lecture, formes d'onde, aucun son)**
+- Cause : le correctif Safari du 15/12 (reprise du son au geste) n'existait que dans le Studio. Dans le catalogue, si Safari met l'`AudioContext` en pause (« interrupted » : autre onglet, fenêtre cachée…), rien ne le relance : la piste avance mais on n'entend rien.
+- Correction centrale dans `WamAudioService` : à la création du contexte, écoute (phase de capture, sur `document`) de `pointerdown`, `pointerup`, `keydown`, `touchend` et `play` → `resume()` si le contexte n'est pas `running`. Vaut pour toute l'appli (catalogue et studio).
+- Vérifications : `tsc` OK, build OK, 46 tests OK ; Chrome (sans option d'autoplay), catalogue Big Muff avec piste : pause simulée (`suspend`) → un simple clic dans la page remet le contexte en `running` ; même chose avec ⏸/▶ du lecteur ; aucune erreur. **Confirmé par l'étudiante dans Safari : « ça marche ».** Commité et poussé (après `git fetch` : rien de nouveau chez Nesrine ; aucun secret). Si le son reste muet alors que le contexte tourne : rouvrir l'application (sortie audio perdue, voir plus haut).
+
 **Commit et push** : boutons des objets réglables sur la table du Studio + correctif « plateau muet » (piste choisie d'office, lancée pendant le geste), après `git fetch` (rien de nouveau chez Nesrine) et vérification des secrets.
 
 **Commit et push** : chaîne d'effets du Studio, correctif Safari, enregistrement (studio + catalogue) et écoute exclusive, après `git fetch` (rien de nouveau chez Nesrine), vérification des secrets, build et tests.
