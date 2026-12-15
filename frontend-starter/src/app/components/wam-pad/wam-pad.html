@@ -53,7 +53,7 @@
 
   <div class="control-layer">
     @for (control of p.descriptor.controls; track $index) {
-      <div class="visual-control" [class]="control.control" [ngStyle]="controlStyle(control)">
+      <div class="visual-control" [class]="control.control" [ngStyle]="controlStyle(control)" [appWamControl]="control" [appWamControlHost]="host()">
         @switch (control.control) {
           @case ('cursor_control') {
             <span class="knob"><i></i></span>

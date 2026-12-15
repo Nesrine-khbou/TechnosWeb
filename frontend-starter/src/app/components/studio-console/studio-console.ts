@@ -76,6 +76,9 @@ export class StudioConsoleComponent {
       next: (page) => {
         this.tracks.set(page.items);
         this.tracksLoading.set(false);
+        // Une piste prête d'avance : toucher un effet de la table la lance aussitôt (geste exigé par Safari).
+        const first = page.items[0];
+        if (!this.selectedTrackId() && first) this.selectTrack(first.id);
       },
       error: (error: unknown) => {
         console.error('[StudioConsole] Chargement des pistes impossible', error);
@@ -88,8 +91,12 @@ export class StudioConsoleComponent {
   onTrackChange(event: Event): void {
     const select = event.target;
     if (!(select instanceof HTMLSelectElement)) return;
-    const id = select.value;
+    this.selectTrack(select.value);
+  }
+
+  private selectTrack(id: string): void {
     this.selectedTrackId.set(id);
+    this.engine.missingTrack.set(false);
     this.revokeTrackUrl();
     if (!id) return;
 

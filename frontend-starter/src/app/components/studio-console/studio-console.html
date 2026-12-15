@@ -65,6 +65,9 @@
         <!-- Affiché seulement avec une piste : sans adresse, la balise <audio> signale une erreur. -->
         <app-audio-player [src]="trackUrl()" [loop]="true" [showVolume]="false" />
       }
+      @if (engine.missingTrack() && !trackUrl()) {
+        <p class="error small" role="alert">Choisissez une piste : un effet transforme le son de cette piste.</p>
+      }
       @if (trackUrl() && !engine.powered()) {
         <p class="muted small">Studio éteint : la piste ne passe pas encore dans les effets.</p>
       }

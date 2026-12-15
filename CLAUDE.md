@@ -53,6 +53,28 @@ Les règles de code sont dans `frontend-starter/CLAUDE.md` (→ `AGENTS.md`, `be
 - Vérifications : `tsc` OK, build OK, 46 tests OK. Chrome : catalogue Big Muff (piste lancée par l'enregistrement, WAV 3,3 s), Synth 101 joué pendant l'enregistrement (WAV 1,5 s, niveau 0,16), envoi bibliothèque OK ; studio inchangé (WAV 3,2 s, envoi, piste reproposée en entrée). Pistes de test supprimées : la bibliothèque démo garde ses 5 pistes (une piste oubliée par une erreur du script de test a été supprimée via l'API).
 - Erreur « Lecture du média impossible » toujours visible dans le catalogue : bug existant du lecteur de Nesrine (`[src]="src() || null"`), sans lien avec l'enregistrement.
 
+**Régler le son directement sur les objets de la table du Studio (comme dans le catalogue)**
+- Demande : « gérer le son du studio directement dans le plateau, jouer avec le son sur les éléments choisis ».
+- `shared/services/wam-control-host.ts` : classe abstraite `WamControlHost` (parameters, positions, setPosition, press, release). `WamSessionService` (catalogue) l'étend, sans changement de comportement.
+- Directive `appWamControl` : nouvelle entrée `appWamControlHost` (sinon l'hôte injecté, sinon `WamSessionService`) ; `stopPropagation` sur toucher / molette / flèches pour que régler un bouton ne déplace pas l'objet de la table.
+- `wam-pad` : entrée `host` → boutons touchables + styles (halo violet, bouton qui tourne, curseurs qui glissent).
+- `StudioPageComponent.controlHost(id)` (un hôte par objet, mis en cache) : réglages lus dans `engine.states()`, `setPosition` → `engine.setParameter`, toucher → sélection de l'objet + allumage du studio s'il est éteint + `engine.pressItem(id)`.
+- `StudioAudioService.pressItem/releaseItem` : instrument → note Do4 rejouée toutes les 450 ms tant que le doigt est posé (seulement sur cet instrument), effet → lance la piste de la console si elle est en pause ; si le plugin charge encore, le son démarre dès qu'il est prêt.
+- Règle sur la table : toucher un **bouton** = régler le son ; attraper l'objet **ailleurs** = le déplacer (texte d'aide de la barre d'outils mis à jour).
+- Vérifications : `tsc` OK, build OK, 46 tests OK. Chrome (souris réelle, studio éteint au départ) : Synth 101 « filterFreq » touché → studio allumé, note tenue (0,017), glissé → 0,119 et bouton tourné, relâché → 0, objet immobile ; Big Muff « Drive » touché → piste lancée, glissé → Drive 1 → −3 ; objet attrapé hors des boutons → déplacé ; catalogue toujours OK (0,29).
+
+**Plateau du Studio muet (retour de l'étudiante : « je n'entends pas le son, comme la dernière fois »)**
+- Causes trouvées : (1) aucune piste choisie au départ dans la console → toucher un effet ne faisait aucun son, sans message ; (2) studio éteint → la piste n'était lancée qu'après le chargement du plugin, donc hors du geste : Safari refuse alors `play()` (Chrome l'accepte). Le test automatique ne le voyait pas car Chrome était lancé avec `--autoplay-policy=no-user-gesture-required`.
+- Corrections : `pressItem(id, kind)` lance la piste **pendant le geste** pour un effet (sans attendre le plugin ; pendant le chargement le son passe sans effet) ; `releaseItem()` réveille aussi le son (`wake`) ; la console choisit d'office la 1re piste de la bibliothèque ; signal `missingTrack` → message « Choisissez une piste » si aucune piste.
+- Vérifications : `tsc` OK, build OK, 46 tests OK ; test Chrome **sans** l'option d'autoplay : Synth 101 (0,25 tenu, 0 relâché), Big Muff avec piste choisie toute seule (Drive 1 → −3), cas « studio éteint + effet touché » → piste lancée immédiatement (niveau 0,034 après chargement), catalogue OK. **Safari non pilotable d'ici** (« Autoriser l'automatisation à distance » désactivé) : à confirmer par l'étudiante.
+
+**Studio allumé mais muet dans Safari, alors que l'enregistrement contient le son**
+- Constat de l'étudiante : son inaudible pendant l'enregistrement, mais l'enregistrement réécouté contient bien le son. Le graphe audio fonctionne (l'enregistreur est branché au même endroit que les haut-parleurs) : c'est la liaison sortie → haut-parleurs de Safari qui est perdue. Aucun code ne coupe cette sortie (vérifié).
+- Cause probable : `AudioContext` de Safari resté sur une ancienne sortie audio (changement d'écouteurs/haut-parleurs ou longue session).
+- **Résolu en rouvrant l'application** (confirmé par l'étudiante). Aucun changement de code. Si cela revient souvent : faire passer la sortie du studio par une balise `<audio>` (`MediaStreamAudioDestinationNode`), chemin qui marche déjà pour l'écoute de l'enregistrement.
+
+**Commit et push** : boutons des objets réglables sur la table du Studio + correctif « plateau muet » (piste choisie d'office, lancée pendant le geste), après `git fetch` (rien de nouveau chez Nesrine) et vérification des secrets.
+
 **Commit et push** : chaîne d'effets du Studio, correctif Safari, enregistrement (studio + catalogue) et écoute exclusive, après `git fetch` (rien de nouveau chez Nesrine), vérification des secrets, build et tests.
 
 **Un seul son à la fois : musique ou écoute de l'enregistrement**

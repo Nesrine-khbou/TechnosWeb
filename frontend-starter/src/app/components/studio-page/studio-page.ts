@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { WamPreset } from '../../shared/models/wam-catalogue.model';
 import { WamPluginKind } from '../../shared/models/wam-plugin.model';
 import { StudioAudioEntry, StudioAudioService } from '../../shared/services/studio-audio.service';
+import { WamControlHost } from '../../shared/services/wam-control-host';
 import { StudioLayoutService } from '../../shared/services/studio-layout.service';
 import { WamCatalogueService } from '../../shared/services/wam-catalogue.service';
 import {
@@ -21,7 +22,7 @@ import {
   TABLE_WIDTH,
 } from '../../shared/utils/studio-layout';
 import { Box, chainCables, OUTPUT_JACK, signalChain, TRACK_JACK } from '../../shared/utils/studio-chain';
-import { pluginKind } from '../../shared/utils/wam-plugin';
+import { fromNormalized, pluginKind, toNormalized } from '../../shared/utils/wam-plugin';
 import { IconComponent } from '../icon/icon';
 import { StudioConsoleComponent } from '../studio-console/studio-console';
 import { StudioInspectorComponent } from '../studio-inspector/studio-inspector';
@@ -334,6 +335,37 @@ export class StudioPageComponent {
     if (!confirm('Retirer tous les objets de la table ?')) return;
     this.layout.clear();
     this.select(null);
+  }
+
+  /** Un hôte par objet de la table, créé une seule fois (les gabarits le relisent souvent). */
+  private readonly controlHosts = new Map<string, WamControlHost>();
+
+  /**
+   * Relie les boutons dessinés d'un objet à son plugin : glisser un bouton règle le son,
+   * le toucher sélectionne l'objet, allume le studio si besoin et fait sonner l'objet.
+   */
+  controlHost(id: string): WamControlHost {
+    let host = this.controlHosts.get(id);
+    if (host) return host;
+    const engine = this.engine;
+    const parameters = computed(() => engine.states()[id]?.parameters ?? []);
+    host = {
+      parameters,
+      positions: computed(() => new Map(parameters().map(({ info, value }) => [info.id, toNormalized(info, value)]))),
+      setPosition: (parameterId: string, position: number) => {
+        const state = parameters().find((item) => item.info.id === parameterId);
+        if (state) engine.setParameter(id, parameterId, fromNormalized(state.info, position));
+      },
+      press: () => {
+        this.select(id);
+        // Premier toucher, studio éteint : on l'allume (le geste autorise le son).
+        if (!engine.powered()) void engine.powerOn();
+        engine.pressItem(id, this.audioPlan().entries.find((entry) => entry.id === id)?.kind ?? 'other');
+      },
+      release: () => engine.releaseItem(),
+    };
+    this.controlHosts.set(id, host);
+    return host;
   }
 
   /** Position d'un effet dans la chaîne (1 = premier traversé), 0 sinon. */

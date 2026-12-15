@@ -2,6 +2,7 @@ import { computed, Injectable, signal } from '@angular/core';
 import { WamDescriptor } from '../models/wam-catalogue.model';
 import { ParameterState, WamNode } from '../models/wam-plugin.model';
 import { controlTargets, fromNormalized, parameterMin, toNormalized, visibleParameters } from '../utils/wam-plugin';
+import { WamControlHost } from './wam-control-host';
 
 /**
  * Réglages du plugin actuellement actif, partagés entre les curseurs du studio,
@@ -11,7 +12,7 @@ import { controlTargets, fromNormalized, parameterMin, toNormalized, visiblePara
  * Fourni par la page catalogue (une session par page, pas globale).
  */
 @Injectable()
-export class WamSessionService {
+export class WamSessionService extends WamControlHost {
   private node?: WamNode;
 
   readonly parameters = signal<ParameterState[]>([]);

@@ -33,3 +33,12 @@
 .port i { width: 55%; height: 55%; border-radius: 50%; background: var(--accent-color); box-shadow: 0 0 8px var(--accent-color); }
 .input-port i, .output-port i, .midi-port i { background: var(--accent-color); }
 .control-layer { pointer-events: none; }
+
+/* Boutons touchables (directive appWamControl : --value de 0 à 1, --angle), comme dans le catalogue. */
+.visual-control.interactive { z-index: 1; cursor: ns-resize; pointer-events: auto; touch-action: none; outline: 2px solid transparent; outline-offset: 1px; transition: box-shadow 120ms ease, outline-color 120ms ease; }
+.visual-control.interactive:hover, .visual-control.interactive:focus-visible { outline-color: #c4b5fd; box-shadow: 0 0 0 3px #8b5cf666, 0 0 14px #8b5cf6aa; }
+.visual-control.interactive.dragging { cursor: grabbing; outline-color: #fff; box-shadow: 0 0 0 3px #8b5cf6, 0 0 20px #8b5cf6; }
+.interactive .knob i, .interactive .grow-knob i { transform: rotate(var(--angle)); transition: transform 60ms linear; }
+.interactive .grow-knob { transform: scale(calc(0.7 + var(--value) * 0.35)); }
+.interactive .color-range i { left: calc(8% + var(--value) * 84%); }
+.interactive .hash-pad i { left: calc(var(--value) * 86%); }

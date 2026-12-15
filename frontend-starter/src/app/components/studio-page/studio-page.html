@@ -61,7 +61,7 @@
             <button type="button" class="btn-danger btn-sm" (click)="remove(sel)"><app-icon name="trash" /> Retirer</button>
           </div>
         } @else {
-          <p class="toolbar-hint muted">Cliquez sur un objet de la table pour le régler. Flèches = déplacer, R = pivoter, Suppr = retirer.</p>
+          <p class="toolbar-hint muted"><b>Touchez un bouton</b> d’un objet et glissez vers le haut ou le bas pour régler le son ; attrapez l’objet <b>ailleurs</b> pour le déplacer.</p>
         }
         <div class="tool-group end">
           <label class="toggle"><input type="checkbox" [checked]="snapEnabled()" (change)="snapEnabled.set(!snapEnabled())" /> Grille magnétique</label>
@@ -105,7 +105,7 @@
             (pointercancel)="onItemPointerUp($event)"
             (keydown)="onItemKeyDown($event, placed)"
           >
-            <app-wam-pad [preset]="placed.preset" />
+            <app-wam-pad [preset]="placed.preset" [host]="controlHost(placed.item.id)" />
             <span class="item-label">
               @if (engine.powered()) {
                 <i class="led" [class]="'led-' + unitStatus(placed.item.id)" [class.led-off]="!placed.item.enabled"></i>

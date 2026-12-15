@@ -39,6 +39,10 @@ interface AudioUnit {
 }
 
 const FADE = 0.03;
+/** Note jouée quand on touche un instrument de la table (Do4)… */
+const TOUCH_NOTE = 60;
+/** …rejouée à ce rythme tant que le doigt reste posé (marimba, synthé sans « sustain »). */
+const TOUCH_REPEAT_MS = 450;
 
 /**
  * Moteur audio de la table de studio. Graphe complet :
@@ -67,6 +71,10 @@ export class StudioAudioService {
   /** Une balise <audio> ne peut être reliée qu'une fois au contexte : on garde sa source. */
   private readonly playerSources = new WeakMap<HTMLMediaElement, MediaElementAudioSourceNode>();
   private player?: HTMLMediaElement;
+  /** Objet de la table actuellement touché, et répétition de sa note (instrument). */
+  private touched?: { id: string; timer?: ReturnType<typeof setInterval> };
+  /** Un effet a été touché alors qu'aucune piste n'est choisie dans la console. */
+  readonly missingTrack = signal(false);
 
   /** Allume le studio (à appeler depuis un clic : les navigateurs bloquent le son avant). */
   async powerOn(): Promise<void> {
@@ -93,6 +101,7 @@ export class StudioAudioService {
 
   /** Éteint le studio : libère tous les plugins. */
   powerOff(): void {
+    this.releaseItem();
     for (const id of [...this.units.keys()]) this.destroyUnit(id);
     if (this.player) this.playerSources.get(this.player)?.disconnect();
     this.sourceBus?.disconnect();
@@ -133,6 +142,59 @@ export class StudioAudioService {
     }
     this.effectOrder = effectOrder;
     this.rewire();
+  }
+
+  /**
+   * Un bouton d'un objet de la table vient d'être touché :
+   * - effet : la piste de la console démarre tout de suite si elle est en pause
+   *   (pendant le geste : Safari refuse une lecture lancée plus tard, après le chargement) ;
+   * - instrument : sa note est jouée (et rejouée) tant que le doigt reste posé ;
+   *   si le plugin charge encore, la note démarre dès qu'il est prêt.
+   */
+  pressItem(id: string, kind: WamPluginKind): void {
+    this.wake();
+    this.releaseItem();
+    this.touched = { id };
+    if (kind === 'effect') {
+      this.playTrack();
+      return;
+    }
+    const unit = this.units.get(id);
+    if (unit?.instance) this.startTouchNote(unit);
+  }
+
+  /** Le doigt est levé : la note de l'instrument s'arrête (la piste continue). */
+  releaseItem(): void {
+    // Lever le doigt est aussi un geste : dernière chance pour Safari de relancer le son.
+    this.wake();
+    const touched = this.touched;
+    this.touched = undefined;
+    if (!touched) return;
+    clearInterval(touched.timer);
+    const unit = this.units.get(touched.id);
+    if (unit && unit.kind !== 'effect') this.sendMidiTo(unit, noteOffBytes(TOUCH_NOTE));
+  }
+
+  /** Lance la piste de la console ; sans piste, la console affiche une aide. */
+  private playTrack(): void {
+    const player = this.player;
+    if (!player?.currentSrc) {
+      this.missingTrack.set(true);
+      return;
+    }
+    this.missingTrack.set(false);
+    if (player.paused) {
+      void player.play().catch((error: unknown) => console.error('[StudioAudio] Lecture de la piste refusée', error));
+    }
+  }
+
+  private startTouchNote(unit: AudioUnit): void {
+    if (!unit.enabled || !this.touched) return;
+    this.sendMidiTo(unit, noteOnBytes(TOUCH_NOTE));
+    this.touched.timer = setInterval(() => {
+      this.sendMidiTo(unit, noteOffBytes(TOUCH_NOTE));
+      this.sendMidiTo(unit, noteOnBytes(TOUCH_NOTE));
+    }, TOUCH_REPEAT_MS);
   }
 
   setEnabled(id: string, enabled: boolean): void {
@@ -248,6 +310,8 @@ export class StudioAudioService {
         value: values[info.id]?.value ?? info.defaultValue ?? parameterMin(info),
       }));
       this.updateState(entry.id, () => ({ status: 'ready', error: '', parameters }));
+      // Objet touché pendant le chargement : le son démarre maintenant.
+      if (unit.kind !== 'effect' && this.touched?.id === entry.id && !this.touched.timer) this.startTouchNote(unit);
       console.debug('[StudioAudio] Plugin prêt', entry.id);
     } catch (error: unknown) {
       if (unit.destroyed) return;
@@ -289,6 +353,7 @@ export class StudioAudioService {
   private destroyUnit(id: string): void {
     const unit = this.units.get(id);
     if (!unit) return;
+    if (this.touched?.id === id) this.releaseItem();
     unit.destroyed = true;
     for (const node of [unit.input, unit.output, unit.wet, unit.dry]) node.disconnect();
     if (unit.instance) {
@@ -310,6 +375,11 @@ export class StudioAudioService {
       if (unit.kind === 'effect' || !unit.enabled || !unit.instance) continue;
       unit.instance.audioNode.scheduleEvents({ type: 'wam-midi', time, data: { bytes } });
     }
+  }
+
+  private sendMidiTo(unit: AudioUnit, bytes: number[]): void {
+    if (!this.context || !unit.instance) return;
+    unit.instance.audioNode.scheduleEvents({ type: 'wam-midi', time: this.context.currentTime, data: { bytes } });
   }
 
   private updateState(id: string, change: (state: StudioUnitState) => StudioUnitState): void {

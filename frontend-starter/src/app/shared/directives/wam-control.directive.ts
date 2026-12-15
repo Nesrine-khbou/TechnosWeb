@@ -1,5 +1,6 @@
 import { computed, Directive, inject, input, signal } from '@angular/core';
 import { WamControl } from '../models/wam-catalogue.model';
+import { WamControlHost } from '../services/wam-control-host';
 import { WamSessionService } from '../services/wam-session.service';
 import { dragNormalized, knobAngle, parameterLabel, formatParameter } from '../utils/wam-plugin';
 
@@ -37,7 +38,12 @@ const WHEEL_STEP = 0.03;
   },
 })
 export class WamControlDirective {
-  private readonly session = inject(WamSessionService);
+  /** Hôte donné par le gabarit (studio : un par objet de la table)… */
+  readonly hostInput = input<WamControlHost | null>(null, { alias: 'appWamControlHost' });
+  /** …sinon celui fourni par la page (catalogue : `WamSessionService`). */
+  private readonly injectedHost: WamControlHost | null =
+    inject(WamControlHost, { optional: true }) ?? inject(WamSessionService, { optional: true });
+  private readonly session = computed(() => this.hostInput() ?? this.injectedHost);
   readonly control = input.required<WamControl>({ alias: 'appWamControl' });
 
   readonly target = computed(() => {
@@ -45,9 +51,9 @@ export class WamControlDirective {
     return typeof target === 'string' ? target.trim() : '';
   });
   /** Bouton relié à un réglage du plugin : on peut le toucher, même avant le chargement. */
-  readonly touchable = computed(() => this.target() !== '');
-  private readonly state = computed(() => this.session.parameters().find((item) => item.info.id === this.target()));
-  readonly position = computed(() => this.session.positions().get(this.target()) ?? null);
+  readonly touchable = computed(() => this.target() !== '' && this.session() !== null);
+  private readonly state = computed(() => this.session()?.parameters().find((item) => item.info.id === this.target()));
+  readonly position = computed(() => this.session()?.positions().get(this.target()) ?? null);
   /** Plugin chargé et réglage trouvé : le bouton peut tourner. */
   readonly active = computed(() => this.position() !== null);
   readonly angle = computed(() => {
@@ -72,12 +78,13 @@ export class WamControlDirective {
   onPointerDown(event: PointerEvent): void {
     if (!this.touchable() || !(event.currentTarget instanceof HTMLElement)) return;
     event.preventDefault();
+    event.stopPropagation();
     event.currentTarget.setPointerCapture(event.pointerId);
     event.currentTarget.focus();
     this.dragStartY = event.clientY;
     this.dragStartPosition = this.position();
     this.held.set(true);
-    this.session.press();
+    this.session()?.press();
   }
 
   onPointerMove(event: PointerEvent): void {
@@ -88,13 +95,13 @@ export class WamControlDirective {
       this.dragStartY = event.clientY;
       return;
     }
-    this.session.setPosition(this.target(), dragNormalized(this.dragStartPosition, this.dragStartY - event.clientY));
+    this.session()?.setPosition(this.target(), dragNormalized(this.dragStartPosition, this.dragStartY - event.clientY));
   }
 
   onPointerEnd(event: PointerEvent): void {
     if (!this.held()) return;
     this.held.set(false);
-    this.session.release();
+    this.session()?.release();
     if (event.currentTarget instanceof HTMLElement && event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
@@ -104,6 +111,7 @@ export class WamControlDirective {
     const position = this.position();
     if (position === null) return;
     event.preventDefault();
+    event.stopPropagation();
     this.move(position, event.deltaY < 0 ? WHEEL_STEP : -WHEEL_STEP);
   }
 
@@ -112,7 +120,8 @@ export class WamControlDirective {
     // Entrée / Espace = toucher le bouton au clavier.
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      if (!event.repeat) this.session.press();
+      event.stopPropagation();
+      if (!event.repeat) this.session()?.press();
       return;
     }
     const position = this.position();
@@ -124,14 +133,15 @@ export class WamControlDirective {
     const step = steps[event.key];
     if (step === undefined) return;
     event.preventDefault();
+    event.stopPropagation();
     this.move(position, step);
   }
 
   onKeyUp(event: KeyboardEvent): void {
-    if (this.touchable() && (event.key === 'Enter' || event.key === ' ')) this.session.release();
+    if (this.touchable() && (event.key === 'Enter' || event.key === ' ')) this.session()?.release();
   }
 
   private move(position: number, delta: number): void {
-    this.session.setPosition(this.target(), Math.min(1, Math.max(0, position + delta)));
+    this.session()?.setPosition(this.target(), Math.min(1, Math.max(0, position + delta)));
   }
 }

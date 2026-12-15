@@ -1,6 +1,6 @@
 # HANDOFF — état du projet
 
-> À lire en début de session : « Lis HANDOFF.md et CLAUDE.md ». Dernière mise à jour : 2026-12-15 (Studio : chaîne d'effets, correctif Safari, enregistrement WAV studio + catalogue — commité et poussé).
+> À lire en début de session : « Lis HANDOFF.md et CLAUDE.md ». Dernière mise à jour : 2026-12-15 (Studio : boutons réglables sur la table + correctif « plateau muet » dans Safari ; commité et poussé ; Safari OK après réouverture de l'app).
 
 ## Lancer le projet
 
@@ -74,6 +74,8 @@ cd frontend-starter && npm start   # http://localhost:4200/catalogue
 | **Enregistrement** de la sortie du studio (2 min max) : écoute, titre, Télécharger (.wav), Ajouter à la bibliothèque | ✅ testé (WAV valide, envoi OK) |
 | Enregistrement aussi dans le **catalogue** (même panneau partagé `recording-panel`) | ✅ testé (effet + instrument) |
 | Écoute de l'enregistrement : la musique se met en pause et reprend après (et inversement), studio + catalogue | ✅ testé |
+| **Boutons des objets réglables sur la table** (comme le catalogue) : toucher un bouton = régler + faire sonner (allume le studio si besoin), attraper ailleurs = déplacer (2026-12-15, commité) | ✅ testé |
+| **Correctif plateau muet (Safari)** : 1re piste choisie d'office, piste lancée pendant le geste quand on touche un effet (même studio éteint), message si aucune piste (2026-12-15, commité) | ✅ Chrome, ✅ Safari (après réouverture de l'app) |
 | Idées suivantes : sauvegarder plusieurs tables, mémoriser les réglages des objets ; signaler à Nesrine le bug `[src]` de `audio-player` | ⬜ |
 
 ### TP1 — Authentification et profil

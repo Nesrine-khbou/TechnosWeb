@@ -1,6 +1,8 @@
 import { Component, input } from '@angular/core';
 import { NgStyle } from '@angular/common';
+import { WamControlDirective } from '../../shared/directives/wam-control.directive';
 import { WamControl, WamDescriptor, WamPreset } from '../../shared/models/wam-catalogue.model';
+import { WamControlHost } from '../../shared/services/wam-control-host';
 import { colorValue, safeColor, shapePath, valueText } from '../../shared/utils/wam-draw';
 import { parameterLabel } from '../../shared/utils/wam-plugin';
 
@@ -8,17 +10,19 @@ import { parameterLabel } from '../../shared/utils/wam-plugin';
 let nextId = 0;
 
 /**
- * Dessin 2D d'un objet WAM, non interactif : utilisé sur la table de la page Studio,
- * où plusieurs objets sont affichés en même temps.
+ * Dessin 2D d'un objet WAM sur la table de la page Studio (plusieurs objets à la fois).
+ * Avec un `host`, ses boutons se règlent au toucher comme dans le catalogue.
  */
 @Component({
   selector: 'app-wam-pad',
-  imports: [NgStyle],
+  imports: [NgStyle, WamControlDirective],
   templateUrl: './wam-pad.html',
   styleUrl: './wam-pad.css',
 })
 export class WamPadComponent {
   readonly preset = input.required<WamPreset>();
+  /** Studio : rend les boutons de l'objet touchables et les relie à son plugin (sinon, simple dessin). */
+  readonly host = input<WamControlHost | null>(null);
   readonly uid = `wam-pad-${nextId++}`;
 
   readonly safeColor = safeColor;
