@@ -1,0 +1,67 @@
+<div class="block metronome">
+  <h3><app-icon name="metronome" /> Métronome</h3>
+
+  <div class="tempo">
+    <button type="button" class="btn-ghost icon-button" aria-label="Ralentir" [disabled]="bpm() <= minBpm" (click)="setBpm(bpm() - 1)">−</button>
+    <output class="bpm" aria-live="polite"><b>{{ bpm() }}</b> BPM</output>
+    <button type="button" class="btn-ghost icon-button" aria-label="Accélérer" [disabled]="bpm() >= maxBpm" (click)="setBpm(bpm() + 1)">+</button>
+  </div>
+
+  <input
+    type="range"
+    [min]="minBpm"
+    [max]="maxBpm"
+    step="1"
+    [value]="bpm()"
+    aria-label="Tempo en battements par minute"
+    (input)="onBpmInput($event)"
+  />
+
+  <div class="lights" role="img" [attr.aria-label]="'Mesure à ' + beatsPerBar() + ' temps'">
+    @for (index of beats(); track index) {
+      <span class="light" [class.accent]="index === 0" [class.on]="metronome.beat() === index"></span>
+    }
+  </div>
+
+  <div class="actions">
+    <button
+      type="button"
+      class="start"
+      [class.btn-secondary]="metronome.running()"
+      [attr.aria-pressed]="metronome.running()"
+      [disabled]="engine.powering()"
+      (click)="toggle()"
+    >
+      <app-icon [name]="metronome.running() ? 'stop' : 'play'" /> {{ metronome.running() ? 'Arrêter' : 'Démarrer' }}
+    </button>
+    <button type="button" class="btn-secondary tap" title="Tapez au moins 2 fois au rythme de la musique" (click)="tap()">
+      Taper le tempo
+    </button>
+  </div>
+
+  <div class="options">
+    <label class="field">
+      Mesure
+      <select (change)="onBeatsChange($event)" aria-label="Nombre de temps par mesure">
+        @for (option of barOptions; track option) {
+          <option [value]="option" [selected]="option === beatsPerBar()">{{ option }} temps</option>
+        }
+      </select>
+    </label>
+    <label class="field">
+      <span class="slider-label">Volume du clic <output>{{ (volume() * 100).toFixed(0) }} %</output></span>
+      <input type="range" min="0" max="1" step="0.01" [value]="volume()" (input)="onVolumeInput($event)" />
+    </label>
+  </div>
+
+  <label class="toggle">
+    <input type="checkbox" [checked]="inRecording()" (change)="onRecordingToggle($event)" />
+    <span>Entendu dans l’enregistrement</span>
+  </label>
+
+  @if (error()) {
+    <p class="error small" role="alert">{{ error() }}</p>
+  } @else if (!engine.powered()) {
+    <p class="muted small">Démarrer allume aussi le studio.</p>
+  }
+</div>

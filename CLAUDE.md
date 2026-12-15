@@ -73,6 +73,21 @@ Les règles de code sont dans `frontend-starter/CLAUDE.md` (→ `AGENTS.md`, `be
 - Cause probable : `AudioContext` de Safari resté sur une ancienne sortie audio (changement d'écouteurs/haut-parleurs ou longue session).
 - **Résolu en rouvrant l'application** (confirmé par l'étudiante). Aucun changement de code. Si cela revient souvent : faire passer la sortie du studio par une balise `<audio>` (`MediaStreamAudioDestinationNode`), chemin qui marche déjà pour l'écoute de l'enregistrement.
 
+**Métronome dans le Studio** (idée choisie parmi les propositions ; l'accordeur écarté faute de pouvoir le vérifier sans guitare)
+- `shared/utils/metronome.ts` + spec (7 tests) : `clampBpm` (40–220), `beatDuration`, `isAccent` (1er temps), `tapTempo` / `recentTaps` (« Taper le tempo », série remise à zéro après 2 s, 8 tapes max).
+- `shared/services/metronome.ts` (`Metronome`) : clics programmés **à l'avance sur l'horloge audio** (`currentTime`, 0,12 s d'avance, vérification toutes les 25 ms) au lieu d'un `setInterval` qui dérive ; clic carré court (1 760 Hz accentué / 1 100 Hz) ; signaux `running` et `beat` (voyant allumé quand le clic est réellement joué) ; nouveau tempo appliqué au clic suivant ; reprise sans rattrapage après l'arrière-plan.
+- `StudioAudioService.metronomeTarget(inRecording)` : sortie du studio (après effets et volume, donc dans l'enregistrement) ou directement les haut-parleurs ; les clics ne passent jamais dans les effets.
+- `components/studio-metronome/` dans la console (3e bloc à côté de « Entrée » et « Sortie ») : BPM −/+ et curseur, voyants (1er temps jaune), Démarrer/Arrêter (allume le studio si besoin), Taper le tempo, mesure 2/3/4/6 temps, volume du clic, interrupteur « Entendu dans l'enregistrement » (décoché par défaut). S'arrête quand le studio s'éteint. Icône `metronome`.
+- Vérifications : `tsc` OK, build OK, 53 tests OK. Chrome (sans option d'autoplay) : Démarrer allume le studio ; 120 BPM → écarts entre clics 0,5000 s exactement (min = max) ; accent tous les 4 temps puis tous les 3 ; voyants 0–3 vus ; 4 tapes à ~400 ms → 147 BPM (délai du script) ; WAV case décochée 0,011 (piste seule) / cochée 0,085 (piste + clics) ; Arrêter et Éteindre le studio arrêtent le métronome ; aucune erreur. Capture relue.
+
+**Écoute de l'enregistrement : le métronome se met aussi en pause**
+- Demande : pendant l'écoute de l'enregistrement, musique **et** métronome en pause, pour n'entendre que l'enregistrement.
+- `recording-panel` : nouvelle sortie `listening` (vrai pendant l'écoute), émise à côté de la pause/reprise des balises `<audio>` existante (catalogue inchangé).
+- `studio-console` : signal `listening` → entrée `hold` de `app-studio-metronome` ; le métronome s'arrête pendant l'écoute et repart à la fin s'il tournait ; Démarrer/Arrêter pendant l'écoute annule la reprise automatique.
+- Vérifications : `tsc` OK, build OK, 53 tests OK. Chrome : écoute → musique en pause (2,9 s) + métronome arrêté (0 clic) ; pause de l'écoute → musique reprise à 2,9 s + métronome reparti ; fin de l'écoute → idem ; métronome arrêté à la main pendant l'écoute → ne repart pas ; aucune erreur.
+
+**Commit et push** : métronome du Studio + pause pendant l'écoute de l'enregistrement (confirmé par l'étudiante : « ça marche »), après `git fetch` (rien de nouveau chez Nesrine) et vérification des secrets.
+
 **Catalogue muet dans Safari (capture de l'étudiante : piste en lecture, formes d'onde, aucun son)**
 - Cause : le correctif Safari du 15/12 (reprise du son au geste) n'existait que dans le Studio. Dans le catalogue, si Safari met l'`AudioContext` en pause (« interrupted » : autre onglet, fenêtre cachée…), rien ne le relance : la piste avance mais on n'entend rien.
 - Correction centrale dans `WamAudioService` : à la création du contexte, écoute (phase de capture, sur `document`) de `pointerdown`, `pointerup`, `keydown`, `touchend` et `play` → `resume()` si le contexte n'est pas `running`. Vaut pour toute l'appli (catalogue et studio).

@@ -9,6 +9,7 @@ import { AudioVisualizerComponent } from '../audio-visualizer/audio-visualizer';
 import { IconComponent } from '../icon/icon';
 import { MidiKeyboardComponent } from '../midi-keyboard/midi-keyboard';
 import { RecordingPanelComponent } from '../recording-panel/recording-panel';
+import { StudioMetronomeComponent } from '../studio-metronome/studio-metronome';
 
 /** Nombre de pistes proposées (limite de l'API pour une page). */
 const TRACK_LIMIT = 20;
@@ -19,7 +20,7 @@ const TRACK_LIMIT = 20;
  */
 @Component({
   selector: 'app-studio-console',
-  imports: [RouterLink, AudioPlayerComponent, AudioVisualizerComponent, IconComponent, MidiKeyboardComponent, RecordingPanelComponent],
+  imports: [RouterLink, AudioPlayerComponent, AudioVisualizerComponent, IconComponent, MidiKeyboardComponent, RecordingPanelComponent, StudioMetronomeComponent],
   templateUrl: './studio-console.html',
   styleUrl: './studio-console.css',
 })
@@ -42,6 +43,8 @@ export class StudioConsoleComponent {
   readonly trackLoading = signal(false);
   readonly volume = signal(0.8);
   readonly powerError = signal('');
+  /** Écoute de l'enregistrement en cours : le métronome se tait le temps de l'écoute. */
+  readonly listening = signal(false);
 
 
   constructor() {

@@ -30,6 +30,7 @@ const ICONS = {
   cube: 'M21 16V8l-9-5-9 5v8l9 5zM3.3 7L12 12l8.7-5M12 22V12',
   'rotate-ccw': 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5',
   'rotate-cw': 'M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5',
+  metronome: 'M9 3h6l4 18H5zM7.5 15h9M12 15l5-9',
   record: 'M12 19a7 7 0 1 0 0-14 7 7 0 0 0 0 14z',
   stop: 'M6 6h12v12H6z',
   download: 'M12 3v12M7 10l5 5 5-5M4 19h16',

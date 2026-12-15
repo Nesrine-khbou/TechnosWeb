@@ -254,6 +254,16 @@ export class StudioAudioService {
     source.connect(this.sourceBus);
   }
 
+  /**
+   * Où brancher le métronome : `inRecording` → après les effets, avec le volume de sortie
+   * (il s'entend aussi dans l'enregistrement) ; sinon directement vers les haut-parleurs.
+   * Les clics ne passent jamais dans les effets.
+   */
+  metronomeTarget(inRecording: boolean): { context: AudioContext; target: AudioNode } | null {
+    if (!this.context || !this.master) return null;
+    return { context: this.context, target: inRecording ? this.master : this.context.destination };
+  }
+
   setVolume(volume: number): void {
     this.volume = volume;
     if (this.master && this.context) this.master.gain.setTargetAtTime(volume, this.context.currentTime, FADE);

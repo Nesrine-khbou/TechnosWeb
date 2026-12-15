@@ -40,6 +40,8 @@ export class RecordingPanelComponent {
   readonly started = output<void>();
   /** Émis après l'ajout à la bibliothèque (pour recharger une liste de pistes). */
   readonly saved = output<void>();
+  /** Vrai pendant l'écoute de l'enregistrement : les autres sons (métronome…) se mettent en pause. */
+  readonly listening = output<boolean>();
 
   readonly recordingUrl = signal('');
   readonly recordingName = signal('');
@@ -61,7 +63,11 @@ export class RecordingPanelComponent {
     // arrêter l'écoute (pause, fin, suppression) la relance là où elle était.
     effect(() => {
       const listening = this.preview()?.playing() ?? false;
-      untracked(() => (listening ? this.pauseOtherMedia() : this.resumeOtherMedia()));
+      untracked(() => {
+        if (listening) this.pauseOtherMedia();
+        else this.resumeOtherMedia();
+        this.listening.emit(listening);
+      });
     });
     // Et inversement : relancer la musique pendant l'écoute met l'écoute en pause.
     const onPlay = (event: Event) => this.onMediaPlay(event);

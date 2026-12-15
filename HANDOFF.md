@@ -1,6 +1,6 @@
 # HANDOFF — état du projet
 
-> À lire en début de session : « Lis HANDOFF.md et CLAUDE.md ». Dernière mise à jour : 2026-12-15 (catalogue muet dans Safari : reprise du son à chaque geste dans toute l'appli ; confirmé dans Safari, commité et poussé).
+> À lire en début de session : « Lis HANDOFF.md et CLAUDE.md ». Dernière mise à jour : 2026-12-15 (métronome dans la console du Studio, mis en pause pendant l'écoute de l'enregistrement ; commité et poussé).
 
 ## Lancer le projet
 
@@ -59,7 +59,7 @@ cd frontend-starter && npm start   # http://localhost:4200/catalogue
 | Tests : 28 Vitest OK, build OK, `tsc` OK | ✅ fait |
 | **Refonte « studio sombre »** : barre latérale, en-têtes de page, palette sombre + accent violet, police Inter, bibliothèque en playlist, connexion centrée, scène 3D sombre | ✅ fait (captures desktop + mobile) |
 | Interface plus professionnelle : icônes SVG (fini les émojis), en-tête « Guitar Practice Cloud » corrigé, filtre Effets/Instruments, badges, interrupteurs, bibliothèque harmonisée (terre cuite) | ✅ fait (captures desktop + mobile) |
-| Idées suivantes : choisir la note jouée au toucher, enchaîner plusieurs effets, enregistrer le résultat | ⬜ |
+| Idées suivantes : accordeur (si une guitare est dispo pour vérifier), spectre de fréquences, plusieurs tables sauvegardées, choisir la note jouée au toucher | ⬜ |
 
 ### Sujet libre — Page Studio `/studio` (Olesea, 2026-11-17, commitée et poussée le 2026-12-01)
 | Élément | État |
@@ -77,6 +77,7 @@ cd frontend-starter && npm start   # http://localhost:4200/catalogue
 | **Boutons des objets réglables sur la table** (comme le catalogue) : toucher un bouton = régler + faire sonner (allume le studio si besoin), attraper ailleurs = déplacer (2026-12-15, commité) | ✅ testé |
 | **Correctif plateau muet (Safari)** : 1re piste choisie d'office, piste lancée pendant le geste quand on touche un effet (même studio éteint), message si aucune piste (2026-12-15, commité) | ✅ Chrome, ✅ Safari (après réouverture de l'app) |
 | **Reprise du son à chaque geste (Safari)** : `WamAudioService` relance le contexte audio sur clic / touche / ▶ partout (catalogue compris) (2026-12-15, commité) | ✅ Chrome, ✅ Safari |
+| **Métronome dans le Studio** : tempo 40–220 (−/+, curseur, Taper le tempo), mesure 2/3/4/6, voyants, volume du clic, clics programmés sur l'horloge audio, option « entendu dans l'enregistrement », pause automatique pendant l'écoute de l'enregistrement (2026-12-15, commité) | ✅ testé |
 | Idées suivantes : sauvegarder plusieurs tables, mémoriser les réglages des objets ; signaler à Nesrine le bug `[src]` de `audio-player` | ⬜ |
 
 ### TP1 — Authentification et profil

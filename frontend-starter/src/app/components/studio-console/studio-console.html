@@ -86,6 +86,8 @@
       }
       <p class="muted small">{{ effectCount() }} effet(s) dans la chaîne.</p>
     </div>
+
+    <app-studio-metronome [hold]="listening()" />
   </div>
 
   <app-recording-panel
@@ -94,6 +96,7 @@
     disabledHint="Allumez le studio pour enregistrer."
     (started)="onRecordingStarted()"
     (saved)="loadTracks()"
+    (listening)="listening.set($event)"
   />
 
   @if (hasInstruments()) {
