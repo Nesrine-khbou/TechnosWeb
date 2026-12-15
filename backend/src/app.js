@@ -313,31 +313,42 @@ export function createApp({ fetchImpl = fetch } = {}) {
 
       console.log(`[tracks] Lecture page=${page}, limit=${limit}, user=${req.auth.sub}`);
 
-      // La lecture des pistes et le comptage total sont parallélisés pour réduire la latence.
-      // on utilise Promise.all pour exécuter les deux opérations en parallèle. 
-      // Track.find() récupère les pistes de l'utilisateur avec pagination, 
-      // tandis que Track.countDocuments() compte le nombre total de pistes pour cet utilisateur.
-      // Promise.all attend que les deux opérations soient terminées avant de continuer et les résultats
-        // sont stockés dans les variables items et total.
-      const [items, total] = await Promise.all([
-        Track.find(filter)
-          .sort({ createdAt: -1 })
-          .skip((page - 1) * limit)
-          .limit(limit)
-          .select("-storedName")
-          .lean(),
-        Track.countDocuments(filter),
-      ]);
+      const tracks = await Track.find(filter)
+        .sort({ createdAt: -1 })
+        .select("+storedName")
+        .lean();
+      // MongoDB peut garder les métadonnées après la perte des fichiers sur le disque.
+      const audioExists = await Promise.all(
+        tracks.map(async (track) => {
+          if (typeof track.storedName !== "string" || !track.storedName) {
+            return false;
+          }
 
-      // items.map(track) crée un nouveau tableau publicItems en transformant chaque piste pour inclure 
-      // uniquement les champs nécessaires à l'API.
-      // L'identifiant MongoDB (_id) est converti en chaîne de caractères (id) pour être plus lisible 
-      // côté frontend.
-      // Le champ _id (généré par MongoDB) est supprimé pour éviter de l'exposer dans la réponse JSON.
-      const publicItems = items.map((track) => ({
+          try {
+            return (await fsPromises.stat(path.join(UPLOADS, track.storedName))).isFile();
+          } catch (error) {
+            if (error?.code === "ENOENT") return false;
+            throw error;
+          }
+        }),
+      );
+      const missingIds = tracks
+        .filter((_track, index) => !audioExists[index])
+        .map((track) => track._id);
+
+      if (missingIds.length > 0) {
+        await Track.deleteMany({ ...filter, _id: { $in: missingIds } });
+        console.warn(
+          `[tracks] ${missingIds.length} piste(s) sans fichier audio supprimée(s) pour ${req.auth.sub}`,
+        );
+      }
+
+      const availableTracks = tracks.filter((_track, index) => audioExists[index]);
+      const total = availableTracks.length;
+      const items = availableTracks.slice((page - 1) * limit, page * limit);
+      const publicItems = items.map(({ _id, storedName, ...track }) => ({
         ...track,
-        id: String(track._id),
-        _id: undefined,
+        id: String(_id),
       }));
 
       console.log(`[tracks] ${publicItems.length} piste(s) envoyée(s) sur ${total}`);
@@ -460,12 +471,14 @@ export function createApp({ fetchImpl = fetch } = {}) {
         await fsPromises.unlink(audioPath);
         console.log(`[tracks] Fichier supprimé : ${audioPath}`);
       } catch (error) {
-        // L'exception n'est volontairement pas ignorée : l'administrateur doit
-        // voir ce fichier orphelin si sa suppression échoue.
-        console.error(`[tracks] Fichier audio non supprimé : ${audioPath}`, error);
-        return res.status(500).json({
-          message: "Métadonnée supprimée, mais fichier audio non supprimé",
-        });
+        if (error?.code === "ENOENT") {
+          console.warn(`[tracks] Fichier audio déjà absent pour la piste ${track.id}`);
+        } else {
+          console.error(`[tracks] Fichier audio non supprimé : ${audioPath}`, error);
+          return res.status(500).json({
+            message: "Métadonnée supprimée, mais fichier audio non supprimé",
+          });
+        }
       }
 
       res.status(204).end();

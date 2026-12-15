@@ -1,10 +1,11 @@
 # HANDOFF — état du projet
 
-> À lire en début de session : « Lis HANDOFF.md et CLAUDE.md ». Dernière mise à jour : 2026-12-15 (préparation du déploiement complet gratuit : Angular sur GitHub Pages, API sur Render, MongoDB Atlas).
+> À lire en début de session : « Lis HANDOFF.md et CLAUDE.md ». Dernière mise à jour : 2026-12-15 (préparation du déploiement complet gratuit et nettoyage des métadonnées de pistes dont les fichiers ont disparu).
 
 ## Lancer le projet
 
 Le catalogue et l’authentification passent par le backend ; lancer les deux applications dans des terminaux séparés.
+
 
 ```bash
 # Terminal 1 — API (configuration locale requise)
@@ -30,6 +31,7 @@ cd frontend-starter && npm start   # http://localhost:4200/catalogue
 - Dans **Settings → Pages**, choisir **GitHub Actions** comme source. Le workflow écrit `404.html` pour que les routes Angular fonctionnent après actualisation.
 - Dans Atlas, autoriser l’API Render dans **Network Access** et fournir à Render `MONGODB_URI` dans son tableau de bord, jamais dans Git.
 - Render Free s’endort après 15 minutes d’inactivité (réveil pouvant prendre environ une minute) et son disque est éphémère : les audios téléversés disparaissent après une mise en veille, un redémarrage ou un redéploiement. Conserver les audios durablement nécessitera un stockage persistant payant.
+- Les noms de pistes peuvent rester dans MongoDB après la disparition des fichiers audio. `GET /api/tracks` vérifie maintenant les fichiers et supprime les métadonnées orphelines avant de renvoyer la liste ; la Bibliothèque ne les affiche donc plus après le redéploiement du backend et son prochain chargement. `DELETE /api/tracks/:id` renvoie aussi `204` si le fichier manque déjà. Tests de régression ajoutés.
 - Déploiement pas encore lancé ni vérifié sur GitHub/Render ; après le premier push, le workflow Pages échoue volontairement tant que l’API n’existe pas. Créer le Blueprint Render, saisir l’URI MongoDB privée dans son tableau de bord, vérifier `/api/health`, créer `API_BASE_URL` dans les variables Actions GitHub, puis relancer le workflow Pages manuellement.
 
 ## Règles
