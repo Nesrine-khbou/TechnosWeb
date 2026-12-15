@@ -21,6 +21,7 @@ import {
 } from '../../shared/utils/wam-plugin';
 import { MidiKeyboardComponent } from '../midi-keyboard/midi-keyboard';
 import { IconComponent } from '../icon/icon';
+import { RecordingPanelComponent } from '../recording-panel/recording-panel';
 
 type StudioStatus = 'idle' | 'loading' | 'ready' | 'error';
 
@@ -43,7 +44,7 @@ const PREVIEW_REPEAT_MS = 450;
  */
 @Component({
   selector: 'app-wam-studio',
-  imports: [RouterLink, MidiKeyboardComponent, IconComponent, AudioVisualizerComponent, AudioPlayerComponent],
+  imports: [RouterLink, MidiKeyboardComponent, IconComponent, AudioVisualizerComponent, AudioPlayerComponent, RecordingPanelComponent],
   templateUrl: './wam-studio.html',
   styleUrl: './wam-studio.css',
 })
@@ -159,6 +160,11 @@ export class WamStudioComponent {
   }
 
   /** Effet : lit la piste choisie, ou choisit la première piste de la bibliothèque. */
+  /** Début d'un enregistrement : un effet lance sa piste (la première de la bibliothèque si besoin). */
+  onRecordingStarted(): void {
+    if (this.kind() === 'effect') this.startPlayback();
+  }
+
   private startPlayback(): void {
     if (!this.auth.token()) return;
     this.autoPlay.set(true);

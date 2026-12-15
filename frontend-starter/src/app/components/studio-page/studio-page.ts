@@ -1,7 +1,8 @@
-import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, DestroyRef, effect, ElementRef, inject, signal, untracked, viewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { WamPreset } from '../../shared/models/wam-catalogue.model';
 import { WamPluginKind } from '../../shared/models/wam-plugin.model';
+import { StudioAudioEntry, StudioAudioService } from '../../shared/services/studio-audio.service';
 import { StudioLayoutService } from '../../shared/services/studio-layout.service';
 import { WamCatalogueService } from '../../shared/services/wam-catalogue.service';
 import {
@@ -19,8 +20,11 @@ import {
   TABLE_HEIGHT,
   TABLE_WIDTH,
 } from '../../shared/utils/studio-layout';
+import { Box, chainCables, OUTPUT_JACK, signalChain, TRACK_JACK } from '../../shared/utils/studio-chain';
 import { pluginKind } from '../../shared/utils/wam-plugin';
 import { IconComponent } from '../icon/icon';
+import { StudioConsoleComponent } from '../studio-console/studio-console';
+import { StudioInspectorComponent } from '../studio-inspector/studio-inspector';
 import { WamPadComponent } from '../wam-pad/wam-pad';
 
 type KindFilter = 'all' | 'effect' | 'instrument';
@@ -42,13 +46,15 @@ const DRAG_TYPE = 'application/x-wam-preset';
  */
 @Component({
   selector: 'app-studio-page',
-  imports: [IconComponent, WamPadComponent],
+  imports: [IconComponent, WamPadComponent, StudioConsoleComponent, StudioInspectorComponent],
   templateUrl: './studio-page.html',
   styleUrl: './studio-page.css',
+  providers: [StudioAudioService],
 })
 export class StudioPageComponent {
   private readonly catalogueService = inject(WamCatalogueService);
   readonly layout = inject(StudioLayoutService);
+  readonly engine = inject(StudioAudioService);
   private readonly table = viewChild<ElementRef<HTMLElement>>('table');
 
   readonly presets = signal<WamPreset[]>([]);
@@ -97,6 +103,54 @@ export class StudioPageComponent {
     return counts;
   });
 
+  /** Chaîne du signal : effets triés de gauche à droite d'après le centre de l'objet. */
+  readonly chain = computed(() =>
+    signalChain(
+      this.placed().map(({ item, preset, size }) => ({
+        id: item.id,
+        kind: pluginKind(preset.descriptor),
+        centerX: item.x + size.width / 2,
+      })),
+    ),
+  );
+
+  /** Câbles dessinés sur la table (repère 1600 × 1000, comme les objets). */
+  readonly cables = computed(() => {
+    const boxes = new Map<string, Box>(
+      this.placed().map(({ item, size }) => [item.id, { x: item.x, y: item.y, width: size.width, height: size.height }]),
+    );
+    return chainCables(this.chain(), boxes);
+  });
+
+  readonly hasInstruments = computed(() => this.chain().sources.length > 0);
+  readonly tableWidth = TABLE_WIDTH;
+  readonly tableHeight = TABLE_HEIGHT;
+  readonly trackJack = TRACK_JACK;
+  readonly outputJack = OUTPUT_JACK;
+
+  /**
+   * Ce que le moteur audio doit savoir. L'égalité personnalisée évite de recâbler
+   * à chaque pixel de déplacement : seuls un ajout, un retrait, un on/off ou un
+   * changement d'ordre des effets déclenchent une synchronisation.
+   */
+  private readonly audioPlan = computed(
+    () => ({
+      entries: this.placed().map<StudioAudioEntry>(({ item, preset }) => ({
+        id: item.id,
+        kind: pluginKind(preset.descriptor),
+        url: preset.descriptor.wam_url,
+        descriptor: preset.descriptor,
+        enabled: item.enabled,
+      })),
+      order: this.chain().effects,
+    }),
+    {
+      equal: (a, b) =>
+        a.order.join() === b.order.join() &&
+        a.entries.map((e) => `${e.id}:${e.enabled}`).join() === b.entries.map((e) => `${e.id}:${e.enabled}`).join(),
+    },
+  );
+
   readonly minScale = MIN_SCALE;
   readonly maxScale = MAX_SCALE;
 
@@ -104,6 +158,13 @@ export class StudioPageComponent {
   private grabOffset = { x: 0, y: 0 };
 
   constructor() {
+    // Studio allumé : le graphe audio suit la table (ajouts, retraits, on/off, ordre).
+    effect(() => {
+      const plan = this.audioPlan();
+      if (this.engine.powered()) untracked(() => this.engine.sync(plan.entries, plan.order));
+    });
+    inject(DestroyRef).onDestroy(() => this.engine.powerOff());
+
     this.catalogueService.load().subscribe({
       next: (presets) => {
         this.presets.set(presets);
@@ -273,6 +334,21 @@ export class StudioPageComponent {
     if (!confirm('Retirer tous les objets de la table ?')) return;
     this.layout.clear();
     this.select(null);
+  }
+
+  /** Position d'un effet dans la chaîne (1 = premier traversé), 0 sinon. */
+  chainPosition(id: string): number {
+    return this.chain().effects.indexOf(id) + 1;
+  }
+
+  /** État du plugin d'un objet, pour le voyant (chargement tant que le moteur ne l'a pas vu). */
+  unitStatus(id: string): string {
+    const states: Partial<Record<string, { status: string }>> = this.engine.states();
+    return states[id]?.status ?? 'loading';
+  }
+
+  setEnabled(id: string, enabled: boolean): void {
+    this.layout.update(id, { enabled });
   }
 
   // ---------- Conversions ----------

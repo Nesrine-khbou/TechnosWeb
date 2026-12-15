@@ -1,0 +1,74 @@
+<section class="card inspector" aria-labelledby="inspector-title">
+  <header class="inspector-header">
+    <h2 id="inspector-title"><app-icon name="sliders" /> Inspecteur</h2>
+    @if (itemId() && state(); as s) {
+      @switch (s.status) {
+        @case ('ready') { <span class="badge badge-success">Prêt</span> }
+        @case ('loading') { <span class="badge badge-neutral">Chargement…</span> }
+        @case ('error') { <span class="badge badge-danger">Indisponible</span> }
+      }
+    }
+  </header>
+
+  @if (!itemId()) {
+    <p class="muted small">Cliquez sur un objet de la table pour voir ses réglages.</p>
+  } @else {
+    <div class="identity">
+      <span class="badge" [class]="'badge-' + kind()">{{ kind() === 'effect' ? 'Effet' : 'Instrument' }}</span>
+      <b>{{ title() }}</b>
+      @if (kind() === 'effect' && position() > 0) {
+        <span class="muted small">— n° {{ position() }} dans la chaîne</span>
+      }
+    </div>
+
+    <label class="toggle">
+      <input type="checkbox" [checked]="enabled()" (change)="onToggle($event)" />
+      @if (kind() === 'effect') {
+        <span>Effet actif <small class="muted">— éteint, le son le traverse sans changement</small></span>
+      } @else {
+        <span>Instrument audible</span>
+      }
+    </label>
+
+    @if (!engine.powered()) {
+      <p class="muted small">Allumez le studio (console) pour régler le son de cet objet.</p>
+    } @else if (state(); as s) {
+      @if (s.status === 'loading') {
+        <p class="muted small" role="status">Chargement du plugin…</p>
+      } @else if (s.status === 'error') {
+        <p class="error small" role="alert">{{ s.error }}</p>
+      } @else {
+        <div class="panel-title">
+          <span class="muted small">{{ s.parameters.length }} réglage(s)</span>
+          @if (s.parameters.length > 0) {
+            <button type="button" class="btn-ghost btn-sm" (click)="reset()"><app-icon name="refresh" /> Valeurs par défaut</button>
+          }
+        </div>
+        <div class="parameter-grid">
+          @for (p of s.parameters; track p.info.id) {
+            @if (p.info.type === 'boolean') {
+              <label class="toggle">
+                <input type="checkbox" [checked]="p.value >= 0.5" (change)="onParameterInput(p, $event)" />
+                {{ parameterLabel(p.info) }}
+              </label>
+            } @else {
+              <label class="field slider">
+                <span class="slider-label">{{ parameterLabel(p.info) }} <output>{{ formatParameter(p.info, p.value) }}</output></span>
+                <input
+                  type="range"
+                  [min]="parameterMin(p.info)"
+                  [max]="parameterMax(p.info)"
+                  [step]="parameterStep(p.info)"
+                  [value]="p.value"
+                  (input)="onParameterInput(p, $event)"
+                />
+              </label>
+            }
+          } @empty {
+            <p class="muted small">Ce plugin n’expose aucun réglage.</p>
+          }
+        </div>
+      }
+    }
+  }
+</section>

@@ -20,6 +20,8 @@ export interface StudioItem {
   y: number;
   scale: number;
   rotation: number;
+  /** Effet traversé / instrument audible (interrupteur on/off du studio). */
+  enabled: boolean;
 }
 
 export interface Size {
@@ -89,7 +91,7 @@ export function parseLayout(json: string | null): StudioItem[] {
 
   return data.flatMap((entry: unknown): StudioItem[] => {
     if (typeof entry !== 'object' || entry === null) return [];
-    const { id, title, x, y, scale, rotation } = entry as Record<string, unknown>;
+    const { id, title, x, y, scale, rotation, enabled } = entry as Record<string, unknown>;
     if (typeof id !== 'string' || typeof title !== 'string' || !isFiniteNumber(x) || !isFiniteNumber(y)) return [];
     return [{
       id,
@@ -98,6 +100,7 @@ export function parseLayout(json: string | null): StudioItem[] {
       y: clamp(y, 0, TABLE_HEIGHT),
       scale: isFiniteNumber(scale) ? clamp(scale, MIN_SCALE, MAX_SCALE) : 1,
       rotation: isFiniteNumber(rotation) ? clamp(rotation, -180, 180) : 0,
+      enabled: typeof enabled === 'boolean' ? enabled : true,
     }];
   });
 }

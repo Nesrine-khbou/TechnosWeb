@@ -103,6 +103,14 @@
           </div>
         }
 
+        <!-- Enregistrement de ce que l'on entend (panneau partagé avec la page Studio). -->
+        <app-recording-panel
+          [source]="analyser()"
+          [namePrefix]="preset().title"
+          (started)="onRecordingStarted()"
+          (saved)="loadTracks()"
+        />
+
         @if (kind() === 'effect') {
           <div class="panel">
             <h4><app-icon name="music" /> Source</h4>

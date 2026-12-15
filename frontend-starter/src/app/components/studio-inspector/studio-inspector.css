@@ -1,0 +1,23 @@
+:host { display: block; min-width: 0; }
+
+.inspector { display: grid; align-content: start; gap: 0.9rem; padding: 1.1rem; }
+.inspector-header { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+h2 { display: flex; align-items: center; gap: 0.5rem; margin: 0; color: var(--text-soft); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+h2 app-icon { color: var(--accent-text); font-size: 1rem; }
+.badge-danger { color: var(--danger); background: var(--danger-soft); border-color: #f8717133; }
+
+.identity { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.identity b { color: var(--text); }
+.panel-title { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+label.toggle { font-size: 0.86rem; }
+
+.parameter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 0.9rem 1.2rem; }
+.field { display: grid; gap: 0.4rem; margin: 0; color: var(--text-soft); font-size: 0.82rem; font-weight: 550; }
+.slider-label { display: flex; justify-content: space-between; gap: 0.5rem; }
+.slider-label output { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.slider input { width: 100%; }
+
+p { margin: 0; }
+.muted { color: var(--muted); }
+.small { font-size: 0.8rem; }
+.error { color: var(--danger); }

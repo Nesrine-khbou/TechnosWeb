@@ -1,6 +1,6 @@
 # HANDOFF — état du projet
 
-> À lire en début de session : « Lis HANDOFF.md et CLAUDE.md ». Dernière mise à jour : 2026-12-01 (palette sonore équilibrée bleu/violet et échelle visuelle réduite ; build/tests OK).
+> À lire en début de session : « Lis HANDOFF.md et CLAUDE.md ». Dernière mise à jour : 2026-12-15 (Studio : chaîne d'effets, correctif Safari, enregistrement WAV studio + catalogue — commité et poussé).
 
 ## Lancer le projet
 
@@ -69,7 +69,12 @@ cd frontend-starter && npm start   # http://localhost:4200/catalogue
 | Table en bois : déplacer, grille magnétique, taille, rotation, premier plan, retirer, vider, clavier | ✅ testé |
 | Disposition sauvegardée dans le navigateur (`localStorage`) | ✅ testé (rechargement) |
 | Tests : 34 Vitest OK (6 pour `studio-layout`) | ✅ fait |
-| Idées suivantes : faire jouer les objets de la table (son au toucher comme dans le catalogue), relier des câbles (sortie → entrée) pour chaîner les effets, sauvegarder plusieurs tables | ⬜ |
+| **Son et chaîne d'effets** (2026-12-15, commité et poussé) : Allumer le studio, piste d'entrée, effets traversés de gauche à droite, câbles animés, on/off par objet, inspecteur de réglages, clavier pour les instruments, visualiseur de sortie | ✅ testé (Big Muff + KVerb + Synth 101) |
+| Safari « allumé mais muet » : reprise automatique du son (▶, clavier, on/off) + avertissement « Réactiver le son » | ✅ confirmé par l'étudiante dans Safari |
+| **Enregistrement** de la sortie du studio (2 min max) : écoute, titre, Télécharger (.wav), Ajouter à la bibliothèque | ✅ testé (WAV valide, envoi OK) |
+| Enregistrement aussi dans le **catalogue** (même panneau partagé `recording-panel`) | ✅ testé (effet + instrument) |
+| Écoute de l'enregistrement : la musique se met en pause et reprend après (et inversement), studio + catalogue | ✅ testé |
+| Idées suivantes : sauvegarder plusieurs tables, mémoriser les réglages des objets ; signaler à Nesrine le bug `[src]` de `audio-player` | ⬜ |
 
 ### TP1 — Authentification et profil
 | Élément | État |
@@ -98,6 +103,7 @@ cd frontend-starter && npm start   # http://localhost:4200/catalogue
 ## Fichiers clés modifiés
 
 - `frontend-starter/src/styles.css` : thème sombre complet (variables de couleur, coquille `.shell`/`.sidebar`, `.page-header`, formulaires, boutons, badges) ; `components/app/` : barre latérale.
+- `frontend-starter/src/app/shared/services/studio-audio.service.ts` : moteur audio du Studio (chaîne d'effets) ; `shared/utils/studio-chain.ts` : ordre et câbles ; `components/studio-console/`, `components/studio-inspector/`. Enregistrement : `shared/services/audio-recorder.ts` + `components/recording-panel/` (studio et catalogue), encodage `shared/utils/wav.ts`.
 - `frontend-starter/src/app/components/studio-page/` : page Studio (étagère + table) ; `components/wam-pad/` : dessin 2D d'un objet réutilisable ; `shared/services/studio-layout.service.ts` + `shared/utils/studio-layout.ts` : disposition de la table.
 - `frontend-starter/src/app/components/icon/` : icônes SVG (`<app-icon name="play" />`) ; `src/styles.css` : boutons, select, interrupteurs, badges partagés.
 - `frontend-starter/src/app/components/catalogue-page/` : recherche et prévisualisations 2D/3D du catalogue.

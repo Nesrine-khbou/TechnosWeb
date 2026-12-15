@@ -1,0 +1,42 @@
+<h3><app-icon name="record" /> Enregistrement</h3>
+
+@if (recorder.recording()) {
+  <div class="record-row">
+    <span class="rec-indicator" aria-hidden="true"></span>
+    <span class="rec-time" role="timer">{{ formatDuration(recorder.seconds()) }} <small>/ {{ formatDuration(recorder.limit()) }}</small></span>
+    <button type="button" class="btn-danger btn-sm" (click)="stop()"><app-icon name="stop" /> Arrêter</button>
+  </div>
+  <p class="muted small">Tout ce que vous entendez est enregistré : piste, effets et notes jouées.</p>
+} @else if (recordingUrl()) {
+  <app-audio-player [src]="recordingUrl()" [showVolume]="false" />
+  <label class="field">
+    Titre
+    <input [value]="recordingName()" (input)="onNameInput($event)" maxlength="120" />
+  </label>
+  <div class="record-actions">
+    <a class="link-button" [href]="recordingUrl()" [attr.download]="downloadName()"><app-icon name="download" /> Télécharger (.wav)</a>
+    @if (auth.token()) {
+      <button type="button" class="btn-sm" (click)="saveToLibrary()" [disabled]="saving() || !!saveMessage()">
+        <app-icon name="upload" /> {{ saving() ? 'Envoi… ' + saveProgress() + ' %' : 'Ajouter à la bibliothèque' }}
+      </button>
+    }
+    <button type="button" class="btn-ghost btn-sm" (click)="discard()" [disabled]="saving()"><app-icon name="trash" /> Supprimer</button>
+  </div>
+  <p class="muted small">{{ (recordingSize() / 1048576).toFixed(1) }} Mo · WAV</p>
+} @else {
+  <div class="record-row">
+    <button type="button" class="btn-record btn-sm" (click)="start()" [disabled]="!source()">
+      <app-icon name="record" /> Enregistrer
+    </button>
+    <span class="muted small">
+      @if (source()) { 2 minutes maximum. La piste choisie démarre avec l’enregistrement. } @else { {{ disabledHint() }} }
+    </span>
+  </div>
+}
+
+@if (saveMessage()) {
+  <p class="success small" role="status">{{ saveMessage() }} <a routerLink="/tracks">Voir la bibliothèque</a></p>
+}
+@if (saveError()) {
+  <p class="error small" role="alert">{{ saveError() }}</p>
+}

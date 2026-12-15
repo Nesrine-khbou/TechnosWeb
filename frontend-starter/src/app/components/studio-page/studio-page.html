@@ -45,6 +45,7 @@
       </ul>
     </aside>
 
+    <div class="main-column">
     <section class="card desk-card" aria-label="Table de studio">
       <!-- Barre d'outils : actions sur l'objet sélectionné + options de la table. -->
       <div class="toolbar">
@@ -79,6 +80,14 @@
         (drop)="onTableDrop($event)"
         (pointerdown)="select(null)"
       >
+        <svg class="cables" [attr.viewBox]="'0 0 ' + tableWidth + ' ' + tableHeight" preserveAspectRatio="none" aria-hidden="true">
+          @for (cable of cables(); track cable.key) {
+            <path class="cable-shadow" [attr.d]="cable.d" />
+            <path class="cable" [class.live]="engine.powered()" [attr.d]="cable.d" />
+          }
+        </svg>
+        <span class="jack jack-in" [style.top.%]="(trackJack.y / tableHeight) * 100">Entrée</span>
+        <span class="jack jack-out" [style.top.%]="(outputJack.y / tableHeight) * 100">Sortie</span>
         @for (placed of placed(); track placed.item.id) {
           <div
             class="desk-item"
@@ -88,6 +97,7 @@
             [attr.aria-pressed]="selectedId() === placed.item.id"
             [class.selected]="selectedId() === placed.item.id"
             [class.dragging]="draggingId() === placed.item.id"
+            [class.off]="!placed.item.enabled"
             [style]="itemStyle(placed)"
             (pointerdown)="onItemPointerDown($event, placed)"
             (pointermove)="onItemPointerMove($event, placed)"
@@ -96,7 +106,13 @@
             (keydown)="onItemKeyDown($event, placed)"
           >
             <app-wam-pad [preset]="placed.preset" />
-            <span class="item-label">{{ placed.preset.title }}</span>
+            <span class="item-label">
+              @if (engine.powered()) {
+                <i class="led" [class]="'led-' + unitStatus(placed.item.id)" [class.led-off]="!placed.item.enabled"></i>
+              }
+              @if (chainPosition(placed.item.id); as n) { <b>{{ n }}</b> }
+              {{ placed.preset.title }}
+            </span>
           </div>
         } @empty {
           <div class="desk-empty">
@@ -106,5 +122,22 @@
         }
       </div>
     </section>
+
+    <div class="studio-panels">
+      <app-studio-console [hasInstruments]="hasInstruments()" [effectCount]="chain().effects.length" />
+      @if (selected(); as sel) {
+        <app-studio-inspector
+          [itemId]="sel.item.id"
+          [title]="sel.preset.title"
+          [kind]="kindOf(sel.preset)"
+          [enabled]="sel.item.enabled"
+          [position]="chainPosition(sel.item.id)"
+          (enabledChange)="setEnabled(sel.item.id, $event)"
+        />
+      } @else {
+        <app-studio-inspector />
+      }
+    </div>
+    </div>
   </div>
 }

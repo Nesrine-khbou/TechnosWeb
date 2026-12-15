@@ -12,6 +12,54 @@ Les règles de code sont dans `frontend-starter/CLAUDE.md` (→ `AGENTS.md`, `be
 
 ## Historique des sessions
 
+### 2026-12-15
+
+**Récupération du travail de Nesrine (`git pull --ff-only`)**
+- 4 commits intégrés sans conflit (`8dab07c` synthé Pro54 dans le catalogue, `8a2c41c` résolution de conflit, `102f841` visualiseur audio, `1e728ec` « add pybass ») : voir l'entrée 2026-11-30 plus bas.
+- Aucune nouvelle dépendance npm ; le backend récupère maintenant le catalogue depuis le fork `Nesrine-khbou/3d_wam_editor` → **redémarrer le backend** pour en profiter.
+- Vérifications : `tsc` OK, build OK, 36 tests Vitest utils OK, 4 tests backend OK.
+
+**Son et chaîne d'effets dans la page Studio**
+- Principe (pedalboard) : piste de la bibliothèque + instruments → bus des sources → effets **de gauche à droite** (centre de l'objet) → volume → sortie. Chaque effet traite le son déjà transformé par le précédent ; déplacer un effet change l'ordre.
+- `shared/utils/studio-chain.ts` + spec (4 tests) : `signalChain` (sources / effets triés), `cablePath`, `chainCables` (prise « Entrée » au bord gauche, « Sortie » au bord droit).
+- `shared/services/studio-audio.service.ts` (fourni par la page Studio) : allumage au clic, une boîte audio par objet (effet : entrée → plugin/wet + dry → sortie, éteint ou en chargement = son inchangé ; instrument : plugin → gain on/off → bus), recâblage à chaque changement d'ordre, réglages par objet, notes MIDI envoyées à tous les instruments allumés, `AnalyserNode` en sortie.
+- `StudioItem.enabled` (on/off) ajouté et sauvegardé ; ancien `localStorage` relu avec `enabled: true` par défaut.
+- Composants : `studio-console` (Allumer/Éteindre, piste d'entrée avec le lecteur de Nesrine, volume, visualiseur de Nesrine sur la sortie, clavier si instruments) et `studio-inspector` (on/off, position dans la chaîne, curseurs du plugin, valeurs par défaut).
+- Table : câbles SVG (tirets violets animés quand le son est allumé), voyant par objet (chargement / prêt / erreur / éteint), numéro de l'effet dans la chaîne, objet éteint grisé. Synchronisation audio seulement sur ajout/retrait/on-off/ordre (pas à chaque pixel).
+- Bug trouvé dans `audio-player` (Nesrine, non modifié) : `[src]="src() || null"` donne l'adresse « null » sans piste → erreur « Lecture du média impossible ». Contourné dans la console (lecteur affiché seulement avec une piste) ; à corriger chez elle avec `[attr.src]`.
+- Vérifications : `tsc` OK, build OK, 40 tests OK. Test Chrome (compte démo, Big Muff + KVerb + Synth 101) : 3 plugins prêts, 4 câbles animés ; Big Muff éteint/rallumé et Drive au minimum changent le niveau de sortie (0,082 → 0,038) ; KVerb glissé à gauche → ordre « 1 KVerb, 2 Big Muff » ; note du Synth 101 à travers les effets (0,027) ; aucune erreur console.
+- Question de l'étudiante : enregistrer le son (catalogue et studio) → pas encore possible ; proposition faite (voir HANDOFF).
+
+**Studio « allumé mais muet » dans Safari (capture de l'étudiante)**
+- Cause probable : Safari met l'`AudioContext` en pause (état `interrupted`, propre à Safari, ou `suspended`) ; le lecteur avance mais rien ne sort. `WamAudioService.audioContext()` ne relançait que l'état `suspended`, et rien ne relançait le son après l'allumage.
+- Corrections : `audioContext()` relance tout état ≠ `running` ; `StudioAudioService.wake()` (reprise au geste) appelé sur ▶ du lecteur (événement `play`), sur les notes du clavier et sur les on/off ; signal `paused` (écoute de `statechange`) → avertissement jaune « Le navigateur a mis le son en pause » + bouton « Réactiver le son » dans la console.
+- Vérifié dans Chrome en simulant la pause (`suspend()`) : avertissement affiché, ▶ et « Réactiver le son » remettent le contexte en `running` et le niveau de sortie remonte. **Non vérifié dans Safari lui-même** (pas pilotable depuis ici) : à confirmer par l'étudiante.
+- **Confirmé par l'étudiante : « ça marche »** (Safari).
+
+**Enregistrement du son dans le Studio**
+- Capte la sortie finale (après le volume : piste + effets + notes jouées), en stéréo, via un `AudioWorklet` chargé depuis un Blob (`gpc-recorder`, une fois par contexte), relié à la sortie et à un gain nul vers les haut-parleurs pour que le navigateur le fasse tourner.
+- Format **WAV PCM 16 bits** (accepté par le backend, aucun changement serveur) : `shared/utils/wav.ts` + spec (6 tests : en-tête, entrelacement, écrêtage, assemblage des morceaux, limite, durée).
+- Limite : 2 min (≈ 23 Mo à 48 kHz stéréo, sous les 25 Mo de l'API), arrêt automatique ; compteur « 0:03 / 2:00 » et voyant rouge clignotant.
+- Console : ● Enregistrer (lance aussi la piste choisie si elle est en pause), ■ Arrêter, écoute avec le lecteur de Nesrine, titre modifiable, **Télécharger (.wav)**, **Ajouter à la bibliothèque** (`TrackService.upload` + progression, validation `validateAudioFile`), Supprimer. Après ajout, la liste des pistes d'entrée est rechargée : l'enregistrement peut repasser dans d'autres effets.
+- Icônes `record`, `stop`, `download` (pleines pour record/stop).
+- Vérifications : `tsc` OK, build OK, 46 tests OK. Test Chrome : 3,5 s enregistrées → WAV valide (RIFF/WAVE, 2 canaux, 48 kHz, 0,63 Mo, niveau 0,078) ; envoi → piste `audio/wav` présente dans l'API et proposée en entrée ; pistes de test supprimées ensuite (une première piste « Studio 15/12/2026 12:31 », créée par une erreur du script de test, a été supprimée via l'API).
+
+**Enregistrement aussi dans le catalogue (code partagé avec le Studio)**
+- L'enregistrement est sorti du moteur du studio en deux pièces réutilisables :
+  - `shared/services/audio-recorder.ts` (`AudioRecorder`) : enregistre n'importe quel nœud audio (AudioWorklet `gpc-recorder` + WAV), signaux `recording` / `seconds` / `limit`, `start(source)` → WAV, `stop()`.
+  - `components/recording-panel/` : ● Enregistrer / ■ Arrêter, compteur, écoute, titre, Télécharger (.wav), Ajouter à la bibliothèque, Supprimer ; entrées `source`, `namePrefix`, `disabledHint` ; sorties `started`, `saved` ; s'arrête seul si `source` devient `null` (son coupé).
+- Studio : `studio-console` utilise le panneau (`source` = `engine.analyser()`, préfixe « Studio ») ; code d'enregistrement retiré de `studio-audio.service.ts` et de la console.
+- Catalogue (fichiers de Nesrine, ajouts minimes) : `<app-recording-panel>` dans `wam-studio.html` sous « Signal de sortie », `source` = son `analyser()` (sortie entendue), préfixe = nom de l'objet ; `onRecordingStarted()` lance la piste pour un effet (`startPlayback()`).
+- Vérifications : `tsc` OK, build OK, 46 tests OK. Chrome : catalogue Big Muff (piste lancée par l'enregistrement, WAV 3,3 s), Synth 101 joué pendant l'enregistrement (WAV 1,5 s, niveau 0,16), envoi bibliothèque OK ; studio inchangé (WAV 3,2 s, envoi, piste reproposée en entrée). Pistes de test supprimées : la bibliothèque démo garde ses 5 pistes (une piste oubliée par une erreur du script de test a été supprimée via l'API).
+- Erreur « Lecture du média impossible » toujours visible dans le catalogue : bug existant du lecteur de Nesrine (`[src]="src() || null"`), sans lien avec l'enregistrement.
+
+**Commit et push** : chaîne d'effets du Studio, correctif Safari, enregistrement (studio + catalogue) et écoute exclusive, après `git fetch` (rien de nouveau chez Nesrine), vérification des secrets, build et tests.
+
+**Un seul son à la fois : musique ou écoute de l'enregistrement**
+- Demande : arrêter l'enregistrement laisse la musique continuer, mais écouter l'enregistrement doit couper/mettre en pause la musique.
+- `recording-panel` (studio et catalogue, aucun fichier de Nesrine modifié) : effet sur `playing()` du lecteur d'écoute → met en pause les autres `<audio>/<video>` en lecture de la page et les mémorise ; à la pause / fin / suppression de l'écoute, les relance là où ils étaient. Écouteur `play` (phase de capture) sur le document : relancer la musique pendant l'écoute met l'écoute en pause (sans double reprise).
+- Vérifié dans Chrome (studio et catalogue Big Muff) : après ■ la musique continue ; ▶ enregistrement → musique en pause (4,0 s) ; pause de l'écoute → musique reprend à 4,0 s ; ▶ musique pendant l'écoute → écoute en pause ; fin de l'enregistrement → musique relancée seule. Build OK, 46 tests OK.
+
 ### 2026-11-30
 
 **Catalogue basé sur le fork Nesrine et ajout de Pro54**

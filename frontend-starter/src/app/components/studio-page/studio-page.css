@@ -156,3 +156,50 @@ label.toggle { font-size: 0.84rem; }
   .studio-layout { grid-template-columns: 1fr; }
   .shelf { position: static; max-height: 320px; }
 }
+
+/* ---------- Son : colonne principale, câbles, prises, voyants ---------- */
+.main-column { display: grid; gap: 1.25rem; min-width: 0; }
+.studio-panels { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; gap: 1.25rem; }
+
+/* Câbles dessinés dans le même repère que la table (1600 × 1000). */
+.cables { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.cable-shadow { fill: none; stroke: #00000080; stroke-width: 9; stroke-linecap: round; vector-effect: non-scaling-stroke; transform: translateY(4px); }
+.cable { fill: none; stroke: #2a2f3a; stroke-width: 5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+/* Studio allumé : le signal circule (tirets animés). */
+.cable.live { stroke: #a78bfa; stroke-dasharray: 10 8; animation: signal 900ms linear infinite; filter: drop-shadow(0 0 4px #8b5cf6aa); }
+@keyframes signal { to { stroke-dashoffset: -18; } }
+
+.jack {
+  position: absolute;
+  z-index: 0;
+  padding: 0.2rem 0.55rem;
+  color: #f1e6da;
+  font-size: clamp(9px, 0.75vw, 11px);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: #120c08e6;
+  border: 1px solid #ffffff24;
+  border-radius: 999px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.jack-in { left: 10px; }
+.jack-out { right: 10px; }
+
+/* Objet éteint : grisé (un effet éteint laisse passer le son sans le modifier). */
+.desk-item.off app-wam-pad { filter: grayscale(0.85) brightness(0.55); }
+.desk-item.off .item-label { color: #9c8e80; text-decoration: line-through; }
+
+.item-label { display: inline-flex; align-items: center; gap: 0.35rem; }
+.item-label b { display: inline-grid; min-width: 1.15rem; height: 1.15rem; place-items: center; color: #fff; font-size: 0.7em; background: var(--accent); border-radius: 50%; }
+.led { width: 0.5rem; height: 0.5rem; border-radius: 50%; }
+.led-ready { background: #34d399; box-shadow: 0 0 6px #34d399; }
+.led-loading { background: #fbbf24; animation: blink 800ms ease-in-out infinite; }
+.led-error { background: #f87171; box-shadow: 0 0 6px #f87171; }
+.led.led-off { background: #6b7280; box-shadow: none; animation: none; }
+@keyframes blink { 50% { opacity: 0.25; } }
+
+@media (max-width: 1200px) {
+  .studio-panels { grid-template-columns: 1fr; }
+}

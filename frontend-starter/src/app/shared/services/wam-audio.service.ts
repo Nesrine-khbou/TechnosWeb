@@ -26,7 +26,8 @@ export class WamAudioService {
   /** Crée ou réveille le contexte audio. À appeler depuis un clic de l'utilisateur. */
   async audioContext(): Promise<AudioContext> {
     this.context ??= new AudioContext();
-    if (this.context.state === 'suspended') await this.context.resume();
+    // « suspended » (Chrome, Firefox) ou « interrupted » (Safari : onglet changé, autre son…).
+    if ((this.context.state as string) !== 'running') await this.context.resume();
     return this.context;
   }
 

@@ -33,7 +33,7 @@ export class StudioLayoutService {
   }
 
   add(title: string, x: number, y: number): StudioItem {
-    const item: StudioItem = { id: crypto.randomUUID(), title, x, y, scale: 1, rotation: 0 };
+    const item: StudioItem = { id: crypto.randomUUID(), title, x, y, scale: 1, rotation: 0, enabled: true };
     this.items.update((items) => [...items, item]);
     return item;
   }

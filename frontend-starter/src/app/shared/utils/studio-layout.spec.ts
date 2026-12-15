@@ -48,14 +48,14 @@ describe('studio-layout', () => {
 
   it('relit une disposition sauvegardée en ignorant les données invalides', () => {
     const saved = JSON.stringify([
-      { id: 'a', title: 'Big Muff', x: 100, y: 50, scale: 1.5, rotation: 15 },
+      { id: 'a', title: 'Big Muff', x: 100, y: 50, scale: 1.5, rotation: 15, enabled: false },
       { id: 'b', title: 'Synth 101', x: 99999, y: 10 },
       { title: 'sans id', x: 0, y: 0 },
       'n’importe quoi',
     ]);
     expect(parseLayout(saved)).toEqual([
-      { id: 'a', title: 'Big Muff', x: 100, y: 50, scale: 1.5, rotation: 15 },
-      { id: 'b', title: 'Synth 101', x: TABLE_WIDTH, y: 10, scale: 1, rotation: 0 },
+      { id: 'a', title: 'Big Muff', x: 100, y: 50, scale: 1.5, rotation: 15, enabled: false },
+      { id: 'b', title: 'Synth 101', x: TABLE_WIDTH, y: 10, scale: 1, rotation: 0, enabled: true },
     ]);
     expect(parseLayout('{pas du json')).toEqual([]);
     expect(parseLayout(null)).toEqual([]);

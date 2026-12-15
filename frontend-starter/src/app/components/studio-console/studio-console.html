@@ -1,0 +1,106 @@
+<section class="card console" aria-labelledby="console-title">
+  <header class="console-header">
+    <h2 id="console-title"><app-icon name="volume" /> Console</h2>
+    @if (engine.powered()) {
+      <span class="badge badge-success status"><i class="dot"></i> Son allumé</span>
+    } @else if (engine.powering()) {
+      <span class="badge badge-neutral status">Allumage…</span>
+    } @else {
+      <span class="badge badge-neutral status">Son éteint</span>
+    }
+    <button
+      type="button"
+      class="power"
+      [class.btn-secondary]="engine.powered()"
+      [attr.aria-pressed]="engine.powered()"
+      [disabled]="engine.powering()"
+      (click)="togglePower()"
+    >
+      <app-icon name="power" /> {{ engine.powered() ? 'Éteindre' : 'Allumer le studio' }}
+    </button>
+  </header>
+
+  @if (engine.powered() && engine.paused()) {
+    <div class="paused-box" role="alert">
+      <span>Le navigateur a mis le son en pause.</span>
+      <button type="button" class="btn-sm" (click)="engine.wake()"><app-icon name="volume" /> Réactiver le son</button>
+    </div>
+  }
+
+  @if (powerError()) {
+    <p class="error" role="alert">{{ powerError() }}</p>
+  }
+
+  @if (!engine.powered()) {
+    <p class="muted small">
+      Allumez le studio pour charger les plugins de la table. Le son entre à gauche, traverse les effets
+      <b>de gauche à droite</b>, puis sort à droite : déplacez un effet pour changer l’ordre.
+    </p>
+  }
+
+  <div class="console-grid">
+    <div class="block">
+      <h3><app-icon name="music" /> Entrée : piste</h3>
+      @if (!auth.token()) {
+        <p class="muted small"><a routerLink="/login">Connectez-vous</a> pour faire passer une piste de votre bibliothèque.</p>
+      } @else if (tracksLoading()) {
+        <p class="muted small" role="status">Chargement de vos pistes…</p>
+      } @else if (tracks().length === 0 && !tracksError()) {
+        <p class="muted small">Bibliothèque vide. <a routerLink="/tracks">Ajoutez une piste</a>.</p>
+      } @else {
+        <select (change)="onTrackChange($event)" aria-label="Piste de la bibliothèque">
+          <option value="" [selected]="!selectedTrackId()">Aucune piste</option>
+          @for (track of tracks(); track track.id) {
+            <option [value]="track.id" [selected]="track.id === selectedTrackId()">{{ track.title }}</option>
+          }
+        </select>
+      }
+      @if (tracksError()) {
+        <p class="error small" role="alert">{{ tracksError() }}</p>
+      }
+      @if (trackLoading()) {
+        <p class="muted small" role="status">Téléchargement de la piste…</p>
+      }
+      @if (trackUrl()) {
+        <!-- Affiché seulement avec une piste : sans adresse, la balise <audio> signale une erreur. -->
+        <app-audio-player [src]="trackUrl()" [loop]="true" [showVolume]="false" />
+      }
+      @if (trackUrl() && !engine.powered()) {
+        <p class="muted small">Studio éteint : la piste ne passe pas encore dans les effets.</p>
+      }
+    </div>
+
+    <div class="block">
+      <h3><app-icon name="sliders" /> Sortie</h3>
+      <label class="field slider">
+        <span class="slider-label">Volume <output>{{ (volume() * 100).toFixed(0) }} %</output></span>
+        <input type="range" min="0" max="1" step="0.01" [value]="volume()" (input)="onVolumeInput($event)" />
+      </label>
+      @if (engine.analyser(); as analyser) {
+        <app-audio-visualizer [analyser]="analyser" tone="violet" />
+      } @else {
+        <div class="visualizer-placeholder" aria-hidden="true"></div>
+      }
+      <p class="muted small">{{ effectCount() }} effet(s) dans la chaîne.</p>
+    </div>
+  </div>
+
+  <app-recording-panel
+    [source]="engine.analyser()"
+    namePrefix="Studio"
+    disabledHint="Allumez le studio pour enregistrer."
+    (started)="onRecordingStarted()"
+    (saved)="loadTracks()"
+  />
+
+  @if (hasInstruments()) {
+    <div class="block">
+      <h3><app-icon name="piano" /> Clavier — joue tous les instruments allumés</h3>
+      @if (engine.powered()) {
+        <app-midi-keyboard (noteOn)="engine.noteOn($event)" (noteOff)="engine.noteOff($event)" />
+      } @else {
+        <p class="muted small">Allumez le studio pour jouer.</p>
+      }
+    </div>
+  }
+</section>
