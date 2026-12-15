@@ -3,18 +3,22 @@ import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
+import { resolveApiUrl } from '../utils/api-url';
 
 /** Adds the bearer token to protected API requests. */
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const auth = inject(AuthService);
   const router = inject(Router);
   const token = auth.token();
+  const apiRequest = request.clone({
+    url: resolveApiUrl(request.url, window.gpcConfig?.apiBaseUrl ?? ''),
+  });
 
   const authenticatedRequest = token
-    ? request.clone({
+    ? apiRequest.clone({
         setHeaders: { Authorization: `Bearer ${token}` },
       })
-    : request;
+    : apiRequest;
 
   return next(authenticatedRequest).pipe(
     catchError((error: HttpErrorResponse) => {

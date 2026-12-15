@@ -1,6 +1,6 @@
 # HANDOFF — état du projet
 
-> À lire en début de session : « Lis HANDOFF.md et CLAUDE.md ». Dernière mise à jour : 2026-12-15 (métronome dans la console du Studio, mis en pause pendant l'écoute de l'enregistrement ; commité et poussé).
+> À lire en début de session : « Lis HANDOFF.md et CLAUDE.md ». Dernière mise à jour : 2026-12-15 (préparation du déploiement complet gratuit : Angular sur GitHub Pages, API sur Render, MongoDB Atlas).
 
 ## Lancer le projet
 
@@ -22,6 +22,15 @@ cd frontend-starter && npm start   # http://localhost:4200/catalogue
 - `tsconfig.app.json` contient `"rootDir": "./src"` (exigé par TypeScript 6, sinon erreur dans l'onglet Problèmes de VS Code).
 - Après un `git pull` du binôme : relancer `npm install` dans `frontend-starter/` (nouvelles dépendances, ex. Babylon.js).
 - Compte de test : `demo@example.com` / `Demo1234!`. Si `IP that isn't whitelisted` : vérifier Network Access dans Atlas.
+
+## Déploiement GitHub Pages
+
+- `render.yaml` configure l’API Node sur Render Free (racine `backend`, démarrage direct `node src/server.js`, health check `/api/health`, `MONGODB_URI` à saisir dans Render et `JWT_SECRET` généré).
+- Le workflow `.github/workflows/deploy-pages.yml` construit et publie le frontend à chaque push vers `main` ; il exige la variable Actions `API_BASE_URL`, avec l’URL Render sans `/api` ni barre finale. L’URL Pages prévue est `https://nesrine-khbou.github.io/TechnosWeb/`.
+- Dans **Settings → Pages**, choisir **GitHub Actions** comme source. Le workflow écrit `404.html` pour que les routes Angular fonctionnent après actualisation.
+- Dans Atlas, autoriser l’API Render dans **Network Access** et fournir à Render `MONGODB_URI` dans son tableau de bord, jamais dans Git.
+- Render Free s’endort après 15 minutes d’inactivité (réveil pouvant prendre environ une minute) et son disque est éphémère : les audios téléversés disparaissent après une mise en veille, un redémarrage ou un redéploiement. Conserver les audios durablement nécessitera un stockage persistant payant.
+- Déploiement pas encore lancé ni vérifié sur GitHub/Render ; après le premier push, le workflow Pages échoue volontairement tant que l’API n’existe pas. Créer le Blueprint Render, saisir l’URI MongoDB privée dans son tableau de bord, vérifier `/api/health`, créer `API_BASE_URL` dans les variables Actions GitHub, puis relancer le workflow Pages manuellement.
 
 ## Règles
 

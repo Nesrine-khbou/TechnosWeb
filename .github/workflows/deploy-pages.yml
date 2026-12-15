@@ -1,0 +1,68 @@
+name: Deploy Angular app to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend-starter/package-lock.json
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Install dependencies
+        working-directory: frontend-starter
+        run: npm ci
+
+      - name: Configure API URL
+        working-directory: frontend-starter
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+        run: |
+          if [ -z "$API_BASE_URL" ]; then
+            echo "::error::Set the repository Actions variable API_BASE_URL to the deployed backend URL."
+            exit 1
+          fi
+          node -e "const fs = require('node:fs'); const apiBaseUrl = (process.env.API_BASE_URL || '').replace(/\/+$/, ''); fs.writeFileSync('public/app-config.js', 'window.gpcConfig = ' + JSON.stringify({ apiBaseUrl }) + ';\n');"
+
+      - name: Build Angular app
+        working-directory: frontend-starter
+        run: npm run build -- --base-href /TechnosWeb/
+
+      - name: Support client-side routes
+        working-directory: frontend-starter
+        run: cp dist/gpc/browser/index.html dist/gpc/browser/404.html
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend-starter/dist/gpc/browser
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

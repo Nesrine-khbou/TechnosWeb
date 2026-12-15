@@ -43,6 +43,38 @@ npm start
 Ouvrir `http://localhost:4200`. Le compte de démonstration est
 `demo@example.com` / `Demo1234!`.
 
+## Déployer l’application complète gratuitement
+
+L’application a besoin de trois services : GitHub Pages pour Angular, Render
+pour l’API Node.js et MongoDB Atlas pour les données.
+
+1. Dans **Settings → Pages**, choisir **GitHub Actions** comme source, puis
+   pousser les changements sur `main`. Au premier passage, le workflow Pages
+   s’arrêtera avec un message explicite parce que l’API n’est pas encore déployée.
+2. Sur Render, créer un **Blueprint** à partir de ce dépôt. Le fichier
+   [`render.yaml`](render.yaml) configure l’API sur le plan gratuit; Render
+   demandera `MONGODB_URI` et générera `JWT_SECRET`. Saisir l’URI Atlas dans le
+   tableau de bord Render, jamais dans un fichier versionné. La commande de
+   démarrage utilise les variables Render directement, sans lire `backend/.env`.
+3. Autoriser la connexion du service Render à la base dans **MongoDB Atlas →
+   Network Access**. Utiliser un utilisateur de base dédié et limité à cette
+   base. Les adresses sortantes d’un hébergement gratuit peuvent varier; éviter
+   d’ouvrir l’accès à toutes les adresses si une plage plus restreinte est
+   disponible.
+4. Vérifier `https://<nom-du-service>.onrender.com/api/health` : la réponse
+   attendue est `{"status":"ok"}`.
+5. Dans les paramètres GitHub du dépôt, sous **Settings → Secrets and variables
+   → Actions → Variables**, créer `API_BASE_URL` avec l’URL Render seule, par
+   exemple `https://gpc-api.onrender.com` (sans `/api` ni barre finale). Depuis
+   **Actions**, relancer le workflow Pages avec **Run workflow**.
+6. Le site sera alors publié à `https://nesrine-khbou.github.io/TechnosWeb/`.
+
+**Limites du plan gratuit Render :** l’API s’endort après 15 minutes sans
+requête et le premier réveil peut prendre environ une minute. Son disque est
+éphémère : les fichiers audio téléversés sont perdus après un redémarrage, une
+mise en veille ou un redéploiement. Pour garder les audios durablement, il
+faudra ensuite un stockage persistant ou un service de stockage d’objets payant.
+
 ## Documents de travail
 
 - [SUJET_ETUDIANT_TP1.md](SUJET_ETUDIANT_TP1.md), [SUJET_ETUDIANT_TP2.md](SUJET_ETUDIANT_TP2.md) et [SUJET_ETUDIANT_TP3.md](SUJET_ETUDIANT_TP3.md) : missions des trois séances ;
