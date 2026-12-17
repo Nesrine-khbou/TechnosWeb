@@ -1,15 +1,31 @@
-# Guitar Practice Cloud — package étudiant
+# Guitar Practice Cloud
 
-Ce dépôt contient uniquement les ressources nécessaires aux trois TP :
-`backend/` et `frontend-starter/`, ainsi que les sujets et documents utiles.
+Guitar Practice Cloud est une application web créée dans le cadre des TP de
+technologies web, puis enrichie avec un catalogue de sons et un studio musical.
+
+## Pourquoi ce projet ?
+
+Le but est de mettre en pratique le développement web complet : interface,
+serveur, base de données et comptes utilisateurs. L’application permet aussi
+d’explorer des instruments et effets, d’organiser des sons et de conserver des
+pistes audio.
+
+## Ce qui rend le projet intéressant
+
+- un catalogue d’instruments et d’effets affichés en 2D et en 3D ;
+- des sons jouables avec des plugins audio et des commandes MIDI ;
+- un studio où l’on assemble des instruments et des effets ;
+- une bibliothèque personnelle pour téléverser et écouter des pistes.
+
+Le [parcours de développement](PARCOURS_DE_DEVELOPPEMENT.md) raconte les
+grandes étapes et les problèmes rencontrés depuis le début.
 
 ## Prérequis
 
 - Node.js 22 ou plus récent ;
 - un compte MongoDB Atlas par binôme ;
-- Git et un navigateur récent.
-- Un IDE de qualité
-- Recommandé : un abonnement à un 
+- Git et un navigateur récent ;
+- un éditeur de code.
 
 Consulter [ATLAS_SETUP.md](ATLAS_SETUP.md) pour créer la base de données.
 
@@ -79,6 +95,7 @@ faudra ensuite un stockage persistant ou un service de stockage d’objets payan
 
 - [SUJET_ETUDIANT_TP1.md](SUJET_ETUDIANT_TP1.md), [SUJET_ETUDIANT_TP2.md](SUJET_ETUDIANT_TP2.md) et [SUJET_ETUDIANT_TP3.md](SUJET_ETUDIANT_TP3.md) : missions des trois séances ;
 - [API_CONTRACT.md](API_CONTRACT.md) : endpoints, authentification et formats échangés ;
+- [PARCOURS_DE_DEVELOPPEMENT.md](PARCOURS_DE_DEVELOPPEMENT.md) : histoire du projet, en étapes simples ;
 - [RAPPORT_IA_MODELE.md](RAPPORT_IA_MODELE.md) : modèle de compte rendu.
 - [CONSEILS_POUR_UTIISER_ASSISTANT_AI.md](CONSEILS_POUR_UTIISER_ASSISTANT_AI.md) : utiliser correctement un assistant IA, quel que soit l’outil choisi.
 

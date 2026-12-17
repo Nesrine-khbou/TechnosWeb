@@ -1,6 +1,6 @@
 # HANDOFF — état du projet
 
-> À lire en début de session : « Lis HANDOFF.md et CLAUDE.md ». Dernière mise à jour : 2026-12-15 (préparation du déploiement complet gratuit et nettoyage des métadonnées de pistes dont les fichiers ont disparu).
+> À lire en début de session : « Lis HANDOFF.md et CLAUDE.md ». Dernière mise à jour : 2026-12-15 (documentation du parcours du projet dans le README et `PARCOURS_DE_DEVELOPPEMENT.md`).
 
 ## Lancer le projet
 
